@@ -1,0 +1,26 @@
+{
+  "name": "ألعاب العائلة — Family Games",
+  "short_name": "ألعاب العائلة",
+  "description": "ثلاث ألعاب عائلية في تطبيق واحد: اكتشف الخمسة، Family Buzzle، وامتحان المسائل الحسابية.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#FFF8EE",
+  "theme_color": "#0F766E",
+  "categories": ["games", "education", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "اكتشف الخمسة", "short_name": "Spot the Five", "url": "games/spot-the-five/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Family Buzzle", "short_name": "Buzzle", "url": "games/family-buzzle/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "امتحان المسائل الحسابية", "short_name": "المسائل", "url": "games/math-exam/", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

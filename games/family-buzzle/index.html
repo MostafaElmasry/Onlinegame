@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PWA (Family Games) -->
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Family Buzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8EE; --ink:#1F2937; --muted:#6B7280; --card:#FFFFFF; --line:#EADFCF;
+    --primary:#0F766E; --primary-dark:#0B5D57; --path:#F97316; --ok:#16A34A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif}
+  body{min-height:100vh;display:flex;justify-content:center}
+  .app{width:100%;max-width:560px;padding:18px 16px 40px}
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .brand{text-align:center;margin:6px 0 16px}
+  .brand h1{font-size:40px;line-height:1.2;margin:0;font-weight:800;direction:ltr}
+  .brand h1 span{color:var(--path)}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:16px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .card + .card{margin-top:14px}
+  h2{font-size:20px;margin:0 0 10px}
+  label{font-weight:700;display:block;margin-bottom:8px;font-size:17px}
+  input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);
+    border-radius:12px;outline:none;background:#FFFDF9}
+  input[type=text]:focus{border-color:var(--primary)}
+
+  .how{display:grid;grid-template-columns:1fr 130px;gap:14px;align-items:center}
+  @media (max-width:420px){.how{grid-template-columns:1fr}.how .demo{width:140px;margin:0 auto}}
+  ol.rules{margin:0;padding-inline-start:22px;line-height:1.85;font-size:15.5px}
+  ol.rules b{color:var(--primary-dark)}
+  .demo svg{width:100%;height:auto;display:block}
+  .note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#F0FDFA;color:var(--primary-dark);font-size:14.5px}
+
+  .btn{font:inherit;font-weight:700;font-size:18px;border:none;border-radius:14px;padding:12px 20px;cursor:pointer;
+    background:var(--primary);color:#fff;width:100%;transition:background .15s,transform .05s}
+  .btn:hover{background:var(--primary-dark)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);width:auto;font-size:16px;padding:8px 18px}
+  .btn.ghost:hover{background:#FFF3E3}
+  .start-row{margin-top:16px}
+
+  /* Game screen */
+  .hud{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .hud .lvl{font-weight:800;font-size:20px}
+  .hud .player{color:var(--muted);font-size:14px}
+  .clock{font-weight:800;font-size:22px;direction:ltr;background:#fff;border:1px solid var(--line);
+    border-radius:12px;padding:4px 12px;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
+  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px;direction:rtl}
+  .dots i{width:12px;height:12px;border-radius:50%;background:#EADFCF;display:block}
+  .dots i.done{background:var(--primary)}
+  .dots i.cur{background:#fff;box-shadow:0 0 0 3px var(--path) inset}
+  .board-wrap{position:relative;width:min(92vw,440px);margin:12px auto 6px;direction:ltr}
+  .board-wrap svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .msg{min-height:28px;text-align:center;font-weight:600;color:var(--muted);font-size:15.5px;margin:4px 0}
+  .msg.warn{color:#C2410C}
+  .controls{display:flex;gap:10px;justify-content:center}
+
+  .win{display:none;justify-content:center;margin-top:14px;direction:rtl}
+  .win.show{display:flex;animation:fade .3s ease}
+  .win .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;text-align:center;
+    width:min(86%,320px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .win .box h3{margin:0;font-size:24px;color:var(--ok)}
+  .win .box .t{font-size:30px;font-weight:800;direction:ltr;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+  .solved-pulse{animation:pulse .6s ease}
+  @keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+  /* Results */
+  .trophy{display:flex;justify-content:center;margin-bottom:6px}
+  .res-head{text-align:center}
+  .res-head h2{font-size:26px;margin:4px 0 0}
+  .res-head .total{font-size:16px;color:var(--muted);margin-top:2px}
+  .res-head .total b{color:var(--ink);font-size:22px;direction:ltr;display:inline-block}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th{color:var(--muted);font-weight:600;font-size:14px;text-align:right;padding:6px 8px;border-bottom:2px solid var(--line)}
+  td{padding:9px 8px;border-bottom:1px solid #F3EADC}
+  td.time{direction:ltr;text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
+  th.time{text-align:left}
+  tr.fast td{background:#ECFDF5}
+  .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);background:#DCFCE7;border-radius:999px;padding:0 8px;margin-inline-start:6px}
+  tfoot td{font-weight:800;border-bottom:none;border-top:2px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ Start screen ============ -->
+  <section id="s-start" class="screen active">
+    <div class="brand">
+      <h1>Family <span>Buzzle</span></h1>
+      <p>لعبة توصيل الأرقام للعائلة</p>
+    </div>
+
+    <form id="startForm" class="card" autocomplete="off">
+      <label for="nameInput">ما اسمك؟</label>
+      <input id="nameInput" type="text" maxlength="24" placeholder="اكتب اسمك هنا">
+    </form>
+
+    <div class="card">
+      <h2>طريقة اللعب</h2>
+      <div class="how">
+        <ol class="rules">
+          <li>ابدأ من <b>الرقم 1</b> واسحب بإصبعك (أو بالفأرة) إلى المربع المجاور.</li>
+          <li>مُرّ على الأرقام <b>بالترتيب</b>: 1 ثم 2 ثم 3 … حتى آخر رقم.</li>
+          <li>يجب أن <b>تملأ كل المربعات</b>، ولا تمر على أي مربع مرتين.</li>
+          <li>تتحرك <b>يمينًا أو يسارًا أو أعلى أو أسفل</b> فقط، بدون حركة قطرية.</li>
+          <li>الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره.</li>
+          <li>إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>.</li>
+        </ol>
+        <div class="demo"><svg id="demoSvg" xmlns="http://www.w3.org/2000/svg" aria-label="مثال على الحل"></svg></div>
+      </div>
+      <p class="note">أمامك <b>10 ألغاز</b> تزداد صعوبة. الوقت يُحسب لكل لغز، وفي النهاية ترى نتيجتك. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!</p>
+      <div class="start-row"><button id="startBtn" class="btn" type="button" disabled>ابدأ اللعب</button></div>
+    </div>
+  </section>
+
+  <!-- ============ Game screen ============ -->
+  <section id="s-game" class="screen">
+    <div class="hud">
+      <div>
+        <div class="lvl" id="lvlLabel">اللغز 1 من 10</div>
+        <div class="player" id="playerLabel"></div>
+      </div>
+      <div class="clock" id="clock">0:00</div>
+    </div>
+    <div class="dots" id="dots"></div>
+
+    <div class="board-wrap" id="boardWrap">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="لوحة اللغز"></svg>
+      <div class="win" id="winBox">
+        <div class="box">
+          <h3 id="winTitle">أحسنت!</h3>
+          <div class="t" id="winTime">0:00</div>
+          <button class="btn" id="nextBtn" type="button">اللغز التالي</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="controls" id="controls">
+      <button class="btn ghost" id="undoBtn" type="button">تراجع</button>
+      <button class="btn ghost" id="resetBtn" type="button">ابدأ اللغز من جديد</button>
+    </div>
+  </section>
+
+  <!-- ============ Results screen ============ -->
+  <section id="s-end" class="screen">
+    <div class="brand">
+      <h1>Family <span>Buzzle</span></h1>
+    </div>
+    <div class="card res-head">
+      <div class="trophy">
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M18 8h28v12c0 9-6 16-14 16s-14-7-14-16V8z" fill="#F59E0B"/>
+          <path d="M18 12H9v4c0 7 5 11 11 11M46 12h9v4c0 7-5 11-11 11" fill="none" stroke="#F59E0B" stroke-width="4"/>
+          <rect x="28" y="36" width="8" height="10" fill="#D97706"/>
+          <rect x="18" y="46" width="28" height="8" rx="3" fill="#0F766E"/>
+        </svg>
+      </div>
+      <h2 id="endTitle">أحسنت!</h2>
+      <div class="total">أنهيت الألغاز العشرة في <b id="totalTime">0:00</b></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>اللغز</th><th>الحجم</th><th class="time">الوقت</th></tr></thead>
+        <tbody id="resBody"></tbody>
+        <tfoot><tr><td colspan="2">المجموع</td><td class="time" id="resTotal"></td></tr></tfoot>
+      </table>
+    </div>
+    <div class="start-row"><button class="btn" id="againBtn" type="button">العب مرة أخرى</button></div>
+  </section>
+
+</div>
+
+<script>
+//CORE-START
+/* ---------- Seeded random: same puzzles for every family member ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function nbrs(c,n){const r=Math.floor(c/n),k=c%n,o=[];
+  if(r>0)o.push(c-n); if(r<n-1)o.push(c+n); if(k>0)o.push(c-1); if(k<n-1)o.push(c+1); return o}
+function wallKey(a,b){return a<b?a+'-'+b:b+'-'+a}
+
+/* Random Hamiltonian path through every cell (backbite moves from a snake path) */
+function genPath(n,rng){
+  const N=n*n,p=[],pos=new Array(N);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)p.push(r*n+(r%2?n-1-c:c));
+  const reidx=()=>{for(let i=0;i<N;i++)pos[p[i]]=i};reidx();
+  for(let t=0;t<N*150;t++){
+    if(rng()<0.5){p.reverse();reidx();}
+    const nb=nbrs(p[0],n),v=nb[Math.floor(rng()*nb.length)],i=pos[v];
+    if(i<=1)continue;
+    for(let a=0,b=i-1;a<b;a++,b--){const x=p[a];p[a]=p[b];p[b]=x}
+    for(let a=0;a<i;a++)pos[p[a]]=a;
+  }
+  return p;
+}
+
+/* 10 levels: grid size, how many numbers, how many walls */
+const LEVELS=[
+  {n:4,k:5,walls:0,seed:1101},
+  {n:4,k:4,walls:1,seed:2202},
+  {n:5,k:6,walls:0,seed:3303},
+  {n:5,k:5,walls:2,seed:4404},
+  {n:6,k:8,walls:0,seed:5505},
+  {n:6,k:7,walls:3,seed:6606},
+  {n:6,k:6,walls:4,seed:7707},
+  {n:7,k:9,walls:3,seed:8808},
+  {n:7,k:8,walls:5,seed:9909},
+  {n:7,k:7,walls:6,seed:10110}
+];
+
+function makePuzzle(cfg){
+  const rng=mulberry32(cfg.seed),n=cfg.n,N=n*n,k=cfg.k;
+  const sol=genPath(n,rng),pos=[];sol.forEach((c,i)=>pos[c]=i);
+  // Number positions along the solution: first cell, last cell, and spread-out checkpoints
+  const idx=[0],gap=(N-1)/(k-1),jit=Math.floor(gap/3);
+  for(let j=1;j<k-1;j++){
+    let v=Math.round(j*gap)+Math.round((rng()*2-1)*jit);
+    v=Math.max(idx[idx.length-1]+2,Math.min(N-1-2*(k-1-j),v));
+    idx.push(v);
+  }
+  idx.push(N-1);
+  const numAt={};idx.forEach((i,j)=>numAt[sol[i]]=j+1);
+  // Walls only between neighbours that are NOT consecutive on the solution path
+  const cand=[];
+  for(let c=0;c<N;c++)for(const d of nbrs(c,n))if(c<d&&Math.abs(pos[c]-pos[d])!==1)cand.push([c,d]);
+  for(let i=cand.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+  const walls=new Set(cand.slice(0,cfg.walls).map(([a,b])=>wallKey(a,b)));
+  return {n,N,numAt,maxNum:k,walls,sol};
+}
+
+/* Full rule check of a finished path */
+function validate(p,path){
+  if(path.length!==p.N||new Set(path).size!==p.N)return false;
+  if(p.numAt[path[0]]!==1||p.numAt[path[p.N-1]]!==p.maxNum)return false;
+  let expect=1;
+  for(let i=0;i<path.length;i++){
+    if(i>0){if(!nbrs(path[i-1],p.n).includes(path[i]))return false;
+            if(p.walls.has(wallKey(path[i-1],path[i])))return false;}
+    const num=p.numAt[path[i]];
+    if(num){if(num!==expect)return false;expect++;}
+  }
+  return expect===p.maxNum+1;
+}
+//CORE-END
+
+const PUZZLES=LEVELS.map(makePuzzle);
+const COLORS={path:'#F97316',ok:'#16A34A',tint:'#FFE4CC',okTint:'#DCFCE7',frame:'#EADFCF',num:'#1E293B',wall:'#111827'};
+
+/* ---------- Drawing ---------- */
+function renderBoard(svg,puz,path,solved){
+  const n=puz.n,inPath=new Set(path),col=solved?COLORS.ok:COLORS.path,tint=solved?COLORS.okTint:COLORS.tint;
+  const cx=c=>(c%n)+0.5, cy=c=>Math.floor(c/n)+0.5;
+  let s=`<rect x="0" y="0" width="${n}" height="${n}" rx="0.22" fill="${COLORS.frame}"/>`;
+  for(let c=0;c<puz.N;c++){
+    s+=`<rect x="${c%n+0.045}" y="${Math.floor(c/n)+0.045}" width="0.91" height="0.91" rx="0.13" fill="${inPath.has(c)?tint:'#fff'}"/>`;
+  }
+  if(path.length>=2){
+    s+=`<polyline points="${path.map(c=>cx(c)+','+cy(c)).join(' ')}" fill="none" stroke="${col}" stroke-width="0.36" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  if(path.length>=1){const h=path[path.length-1];s+=`<circle cx="${cx(h)}" cy="${cy(h)}" r="0.2" fill="${col}"/>`;}
+  puz.walls.forEach(k=>{
+    const [a,b]=k.split('-').map(Number);
+    if(b-a===1){const x=(b%n),y=Math.floor(a/n);s+=`<line x1="${x}" y1="${y+0.06}" x2="${x}" y2="${y+0.94}" stroke="${COLORS.wall}" stroke-width="0.13" stroke-linecap="round"/>`;}
+    else{const y=Math.floor(b/n),x=a%n;s+=`<line x1="${x+0.06}" y1="${y}" x2="${x+0.94}" y2="${y}" stroke="${COLORS.wall}" stroke-width="0.13" stroke-linecap="round"/>`;}
+  });
+  for(const c in puz.numAt){
+    const v=puz.numAt[c];
+    s+=`<circle cx="${cx(+c)}" cy="${cy(+c)}" r="0.3" fill="${COLORS.num}"/>`+
+       `<text x="${cx(+c)}" y="${cy(+c)+0.015}" font-size="0.34" font-weight="800" font-family="Cairo, sans-serif" fill="#fff" text-anchor="middle" dominant-baseline="central">${v}</text>`;
+  }
+  svg.setAttribute('viewBox',`-0.06 -0.06 ${n+0.12} ${n+0.12}`);
+  svg.innerHTML=s;
+}
+
+/* ---------- Intro demo animation ---------- */
+const demoPuz={n:3,N:9,numAt:{0:1,5:2,8:3},maxNum:3,walls:new Set(['1-4'])};
+const demoPath=[0,1,2,5,4,3,6,7,8];
+let demoStep=0,demoTimer=null;
+function demoTick(){
+  const svg=document.getElementById('demoSvg');
+  if(demoStep<=demoPath.length){renderBoard(svg,demoPuz,demoPath.slice(0,demoStep),demoStep===demoPath.length);demoStep++;}
+  else demoStep=0;
+}
+function startDemo(){stopDemo();demoStep=0;demoTick();demoTimer=setInterval(demoTick,550);}
+function stopDemo(){if(demoTimer)clearInterval(demoTimer);demoTimer=null;}
+
+/* ---------- Game state ---------- */
+const $=id=>document.getElementById(id);
+const game={name:'',level:0,times:[],puz:null,path:[],start:0,tick:null,solved:false,dragging:false};
+const board=$('board');
+
+function fmt(ms){const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return m+':'+String(s).padStart(2,'0');}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0);}
+function say(text,warn){const m=$('msg');m.textContent=text||'';m.classList.toggle('warn',!!warn);}
+
+function nextExpected(){let c=0;for(const x of game.path)if(game.puz.numAt[x])c++;return c+1;}
+function canStep(from,to){
+  const p=game.puz;
+  if(to<0||to>=p.N||!nbrs(from,p.n).includes(to)||game.path.includes(to))return 'x';
+  if(p.walls.has(wallKey(from,to)))return 'wall';
+  if(p.numAt[from]===p.maxNum)return 'end';
+  const num=p.numAt[to];
+  if(num&&num!==nextExpected())return 'order';
+  return 'ok';
+}
+function explain(r){
+  if(r==='wall')say('لا يمكنك عبور الجدار',true);
+  else if(r==='order')say('يجب أن تمر على الرقم '+nextExpected()+' أولاً',true);
+  else if(r==='end')say('وصلت إلى آخر رقم وبقيت مربعات فارغة، ارجع للخلف',true);
+}
+
+/* Walk the path one cell at a time toward the cell under the finger */
+function moveToward(t){
+  const n=game.puz.n;
+  for(let g=0;g<2*n;g++){
+    const last=game.path[game.path.length-1];
+    if(t===last)return;
+    const idx=game.path.indexOf(t);
+    if(idx>=0){game.path.length=idx+1;say('');return;}
+    const dr=Math.floor(t/n)-Math.floor(last/n),dc=(t%n)-(last%n),opts=[];
+    const vert=dr?last+Math.sign(dr)*n:null,hor=dc?last+Math.sign(dc):null;
+    if(Math.abs(dr)>=Math.abs(dc)){if(vert!==null)opts.push(vert);if(hor!==null)opts.push(hor);}
+    else{if(hor!==null)opts.push(hor);if(vert!==null)opts.push(vert);}
+    let moved=false,reason=null;
+    for(const o of opts){const r=canStep(last,o);if(r==='ok'){game.path.push(o);moved=true;break;}if(!reason)reason=r;}
+    if(!moved){explain(reason);return;}
+    say('');
+  }
+}
+
+function cellFromEvent(e){
+  const r=board.getBoundingClientRect(),n=game.puz.n,size=n+0.12;
+  const x=(e.clientX-r.left)/r.width*size-0.06,y=(e.clientY-r.top)/r.height*size-0.06;
+  if(x<0||y<0||x>=n||y>=n)return -1;
+  return Math.floor(y)*n+Math.floor(x);
+}
+
+board.addEventListener('pointerdown',e=>{
+  if(game.solved)return;
+  const c=cellFromEvent(e);if(c<0)return;
+  e.preventDefault();
+  try{board.setPointerCapture(e.pointerId);}catch(_){}
+  const p=game.puz;
+  if(game.path.length===0){
+    if(p.numAt[c]===1){game.path=[c];game.dragging=true;say('');}
+    else{say('ابدأ من الرقم 1',true);return;}
+  }else{
+    const idx=game.path.indexOf(c);
+    if(idx>=0){game.path.length=idx+1;game.dragging=true;say('');}
+    else if(nbrs(game.path[game.path.length-1],p.n).includes(c)){game.dragging=true;moveToward(c);}
+    else return;
+  }
+  update();
+});
+board.addEventListener('pointermove',e=>{
+  if(!game.dragging||game.solved)return;
+  const c=cellFromEvent(e);if(c<0)return;
+  const before=game.path.length+':'+game.path[game.path.length-1];
+  moveToward(c);
+  if(before!==game.path.length+':'+game.path[game.path.length-1])update();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>board.addEventListener(ev,()=>game.dragging=false));
+
+$('undoBtn').onclick=()=>{if(game.solved)return;game.path.pop();say('');update();};
+$('resetBtn').onclick=()=>{if(game.solved)return;game.path=[];say('ابدأ من الرقم 1 واسحب');update();};
+
+function update(){
+  renderBoard(board,game.puz,game.path,false);
+  if(validate(game.puz,game.path))win();
+}
+
+/* ---------- Level flow ---------- */
+function renderDots(){
+  let s='';for(let i=0;i<10;i++)s+=`<i class="${i<game.level?'done':i===game.level?'cur':''}"></i>`;
+  $('dots').innerHTML=s;
+}
+function startLevel(i){
+  game.level=i;game.puz=PUZZLES[i];game.path=[];game.solved=false;game.dragging=false;
+  $('lvlLabel').textContent='اللغز '+(i+1)+' من 10';
+  $('playerLabel').textContent='اللاعب: '+game.name;
+  $('winBox').classList.remove('show');$('controls').style.display='';
+  renderDots();
+  renderBoard(board,game.puz,[],false);
+  say(i===0?'ابدأ من الرقم 1 واسحب':'');
+  game.start=performance.now();
+  clearInterval(game.tick);
+  $('clock').textContent='0:00';
+  game.tick=setInterval(()=>{$('clock').textContent=fmt(performance.now()-game.start);},200);
+}
+function win(){
+  game.solved=true;game.dragging=false;
+  const ms=performance.now()-game.start;
+  clearInterval(game.tick);
+  game.times[game.level]=ms;
+  $('clock').textContent=fmt(ms);
+  renderBoard(board,game.puz,game.path,true);
+  board.classList.remove('solved-pulse');void board.offsetWidth;board.classList.add('solved-pulse');
+  say('');
+  const praise=['أحسنت','ممتاز','رائع','عمل جميل','مذهل'];
+  $('winTitle').textContent=praise[game.level%praise.length]+' يا '+game.name+'!';
+  $('winTime').textContent=fmt(ms);
+  $('nextBtn').textContent=game.level===9?'شاهد النتيجة':'اللغز التالي';
+  $('controls').style.display='none';
+  setTimeout(()=>$('winBox').classList.add('show'),350);
+}
+$('nextBtn').onclick=()=>{if(game.level<9)startLevel(game.level+1);else showResults();};
+
+function showResults(){
+  const total=game.times.reduce((a,b)=>a+b,0);
+  let fastest=0;game.times.forEach((t,i)=>{if(t<game.times[fastest])fastest=i;});
+  $('endTitle').textContent='أحسنت يا '+game.name+'!';
+  $('totalTime').textContent=fmt(total);
+  $('resTotal').textContent=fmt(total);
+  $('resBody').innerHTML='';
+  game.times.forEach((t,i)=>{
+    const tr=document.createElement('tr');if(i===fastest)tr.className='fast';
+    const n=LEVELS[i].n;
+    const td1=document.createElement('td');td1.textContent='اللغز '+(i+1);
+    if(i===fastest){const tg=document.createElement('span');tg.className='tag';tg.textContent='الأسرع';td1.appendChild(tg);}
+    const td2=document.createElement('td');td2.textContent=n+'×'+n;
+    const td3=document.createElement('td');td3.className='time';td3.textContent=fmt(t);
+    tr.append(td1,td2,td3);$('resBody').appendChild(tr);
+  });
+  show('s-end');
+}
+
+/* ---------- Start screen ---------- */
+const nameInput=$('nameInput'),startBtn=$('startBtn');
+try{const saved=localStorage.getItem('familyBuzzleName');if(saved)nameInput.value=saved;}catch(_){}
+const syncBtn=()=>{startBtn.disabled=!nameInput.value.trim();};
+nameInput.addEventListener('input',syncBtn);syncBtn();
+function begin(){
+  const name=nameInput.value.trim();if(!name){nameInput.focus();return;}
+  game.name=name;game.times=[];
+  try{localStorage.setItem('familyBuzzleName',name);}catch(_){}
+  stopDemo();show('s-game');startLevel(0);
+}
+startBtn.onclick=begin;
+$('startForm').addEventListener('submit',e=>{e.preventDefault();begin();});
+$('againBtn').onclick=()=>{show('s-start');startDemo();syncBtn();};
+startDemo();
+</script>
+<script src="../../js/pwa.js"></script>
+</body>
+</html>

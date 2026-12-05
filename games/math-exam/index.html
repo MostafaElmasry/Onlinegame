@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PWA (Family Games) -->
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>امتحان المسائل الحسابية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f4f1ff; --card:#ffffff; --ink:#1f1b3a; --muted:#6b6790;
+    --l1:#22b07d; --l1s:#e3f8ef; --l2:#3b7bf6; --l2s:#e6efff; --l3:#8b4cf0; --l3s:#f1e9ff;
+    --ok:#16a34a; --oks:#e7f8ec; --bad:#e11d48; --bads:#fde8ee; --warn:#f59e0b;
+    --accent:var(--l2); --accents:var(--l2s);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(circle at 15% 10%,#ffe9f3 0,transparent 35%),radial-gradient(circle at 90% 20%,#e3f2ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;padding:18px 14px 40px}
+  .wrap{max-width:760px;margin:0 auto}
+  .screen{display:none;animation:fade .35s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,38px);margin:6px 0 4px;font-weight:900;text-align:center}
+  .sub{text-align:center;color:var(--muted);margin:0 0 22px;font-size:16px}
+  .card{background:var(--card);border-radius:22px;box-shadow:0 8px 30px rgba(60,40,140,.09);padding:22px}
+  label.lb{display:block;font-weight:700;margin-bottom:8px}
+  input.txt{width:100%;font:inherit;font-size:20px;padding:12px 16px;border-radius:14px;border:2px solid #ddd8f5;outline:none;background:#fbfaff;color:var(--ink);-webkit-text-fill-color:var(--ink);transition:border-color .2s}
+  input::placeholder{color:#a9a4c7;-webkit-text-fill-color:#a9a4c7}
+  input.txt:focus{border-color:var(--accent)}
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+  .lvl{border:3px solid transparent;border-radius:20px;padding:18px 16px;cursor:pointer;text-align:right;font:inherit;color:var(--ink);transition:transform .15s,border-color .15s,box-shadow .15s}
+  .lvl:hover{transform:translateY(-3px)}
+  .lvl .ico{font-size:34px}
+  .lvl .t{font-weight:800;font-size:19px;margin-top:4px}
+  .lvl .a{font-weight:700;font-size:15px;opacity:.85}
+  .lvl .d{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.6}
+  .lvl[data-l="1"]{background:var(--l1s)} .lvl[data-l="2"]{background:var(--l2s)} .lvl[data-l="3"]{background:var(--l3s)}
+  .lvl.sel[data-l="1"]{border-color:var(--l1);box-shadow:0 6px 20px rgba(34,176,125,.25)}
+  .lvl.sel[data-l="2"]{border-color:var(--l2);box-shadow:0 6px 20px rgba(59,123,246,.25)}
+  .lvl.sel[data-l="3"]{border-color:var(--l3);box-shadow:0 6px 20px rgba(139,76,240,.25)}
+  .btn{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:13px 26px;cursor:pointer;background:var(--accent);color:#fff;transition:transform .1s,filter .15s,opacity .15s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn:hover{filter:brightness(1.07)} .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .btn.soft{background:var(--accents);color:var(--accent)}
+  .btn.red{background:var(--bad)}
+  .btn.big{width:100%;font-size:20px;padding:15px}
+  .err{color:var(--bad);font-weight:700;min-height:24px;margin-top:10px;font-size:15px}
+  /* exam */
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .chip{background:#fff;color:var(--ink);border-radius:999px;padding:7px 15px;font-weight:700;box-shadow:0 3px 12px rgba(60,40,140,.08);font-size:15px;display:inline-flex;gap:6px;align-items:center}
+  .chip.lv{background:var(--accent);color:#fff}
+  .timer{font-variant-numeric:tabular-nums;direction:ltr}
+  .dots{display:flex;gap:7px;justify-content:center;margin:4px 0 16px;flex-wrap:wrap}
+  .dot{width:30px;height:30px;border-radius:50%;background:#e6e2f7;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--muted);transition:all .2s}
+  .dot.cur{background:var(--accent);color:#fff;transform:scale(1.15)}
+  .dot.ok{background:var(--ok);color:#fff} .dot.bad{background:var(--bad);color:#fff} .dot.skip{background:#cbc6e6;color:#fff}
+  .qnum{font-weight:800;color:var(--accent);font-size:15px;margin-bottom:6px}
+  .qtext{font-size:clamp(19px,3.6vw,23px);line-height:1.95;font-weight:600}
+  .qtext b.n,.rv b.n{color:var(--accent);background:var(--accents);padding:0 7px;border-radius:8px;font-weight:800;unicode-bidi:isolate}
+  .ansrow{display:flex;gap:10px;margin-top:20px;align-items:stretch;flex-wrap:wrap}
+  .ansbox{flex:1 1 220px;display:flex;align-items:center;background:#fbfaff;border:2px solid #ddd8f5;border-radius:16px;padding:0 14px;transition:border-color .2s,background .2s}
+  .ansbox:focus-within{border-color:var(--accent)}
+  .ansbox input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:24px;font-weight:800;padding:12px 4px;outline:none;color:var(--ink);-webkit-text-fill-color:var(--ink);text-align:center;direction:ltr}
+  .ansbox .unit{color:var(--muted);font-weight:700;white-space:nowrap}
+  .ansbox.ok{border-color:var(--ok);background:var(--oks)} .ansbox.bad{border-color:var(--bad);background:var(--bads)}
+  .fb{margin-top:16px;border-radius:16px;padding:14px 18px;font-weight:800;font-size:19px;display:none;align-items:center;gap:10px}
+  .fb.ok{display:flex;background:var(--oks);color:var(--ok)} .fb.bad{display:flex;background:var(--bads);color:var(--bad)}
+  .fb.hint{display:flex;background:#fff6e0;color:#a16207;font-size:16px}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  /* results */
+  .res-head{text-align:center}
+  .medal{font-size:64px;line-height:1}
+  .res-name{font-size:28px;font-weight:900;margin:6px 0 2px}
+  .res-msg{color:var(--muted);font-weight:700;margin-bottom:18px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  .stat{border-radius:18px;padding:14px 8px;text-align:center}
+  .stat .v{font-size:30px;font-weight:900;direction:ltr}
+  .stat .k{font-weight:700;font-size:14px;color:var(--muted)}
+  .stat.s1{background:var(--oks)} .stat.s1 .v{color:var(--ok)}
+  .stat.s2{background:var(--bads)} .stat.s2 .v{color:var(--bad)}
+  .stat.s3{background:var(--accents)} .stat.s3 .v{color:var(--accent);font-size:24px;padding-top:4px}
+  .ring{width:150px;height:150px;margin:8px auto 0;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .c{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:900;direction:ltr}
+  .res-meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+  .note{text-align:center;color:var(--muted);font-size:14px;margin-top:6px}
+  /* review */
+  .rv-label{font-weight:800;font-size:15px;margin:16px 0 6px;color:var(--muted)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pbox{border-radius:16px;padding:12px;text-align:center}
+  .pbox .k{font-weight:700;font-size:14px}
+  .pbox .v{font-size:24px;font-weight:900;direction:ltr}
+  .pbox.you{background:var(--bads);color:var(--bad)} .pbox.right{background:var(--oks);color:var(--ok)}
+  .steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  .steps li{counter-increment:s;background:#faf9ff;border:1px solid #ece8fb;border-radius:14px;padding:11px 14px 11px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;line-height:1.8}
+  .steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:3px}
+  .steps .eq{display:inline-block;direction:ltr;unicode-bidi:isolate;background:#fff;border:1px dashed #cfc8f2;border-radius:10px;padding:1px 10px;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+  .final{margin-top:10px;background:var(--oks);color:var(--ok);border-radius:14px;padding:12px 16px;font-weight:800;font-size:18px}
+  @media (max-width:520px){.stats{gap:8px}.stat .v{font-size:24px}.card{padding:18px}.nav .btn{padding:12px 18px;font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Start ===== -->
+  <section id="s-start" class="screen on">
+    <h1>🧮 امتحان المسائل الحسابية</h1>
+    <p class="sub">10 مسائل كلامية عن الفلوس والشراء والتوفير — كل امتحان أسئلته جديدة</p>
+    <div class="card">
+      <label class="lb" for="name">اسمك إيه؟</label>
+      <input id="name" class="txt" maxlength="30" placeholder="اكتب اسمك هنا" autocomplete="off">
+      <div style="margin-top:20px;font-weight:700">اختار المستوى:</div>
+      <div class="levels">
+        <button class="lvl" data-l="1"><div class="ico">🌱</div><div class="t">المستوى الأول</div><div class="a">من 6 إلى 10 سنين</div><div class="d">جمع وطرح وضرب وقسمة بسيطة: الباقي كام، محتاج كام، تمن كذا قطعة.</div></button>
+        <button class="lvl" data-l="2"><div class="ico">🚀</div><div class="t">المستوى الثاني</div><div class="a">من 10 إلى 15 سنة</div><div class="d">مصروف وتوفير بالشهور، تقسيط، خصومات، عروض، مكسب وخسارة.</div></button>
+        <button class="lvl" data-l="3"><div class="ico">🏆</div><div class="t">المستوى الثالث</div><div class="a">من 15 إلى 20 سنة</div><div class="d">نسب مئوية، تقسيط بفايدة، ضريبة 15%، عملات، ربح مركب، مقارنة عروض.</div></button>
+      </div>
+      <div class="err" id="startErr"></div>
+      <button class="btn big" id="startBtn">ابدأ الامتحان ▶</button>
+    </div>
+  </section>
+
+  <!-- ===== Exam ===== -->
+  <section id="s-exam" class="screen">
+    <div class="top">
+      <span class="chip">👤 <span id="exName"></span></span>
+      <span class="chip lv" id="exLevel"></span>
+      <span class="chip">⏱️ <span class="timer" id="timer">00:00</span></span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="card" id="qCard">
+      <div class="qnum" id="qNum"></div>
+      <div class="qtext" id="qText"></div>
+      <div class="ansrow">
+        <div class="ansbox" id="ansBox">
+          <input id="ans" inputmode="decimal" autocomplete="off" placeholder="الناتج">
+          <span class="unit" id="unit"></span>
+        </div>
+        <button class="btn" id="checkBtn">تحقق ✔</button>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="nav">
+        <span class="note" id="skipNote">ممكن تضغط "التالي" حتى لو مش عارف تحل</span>
+        <button class="btn soft" id="nextBtn">التالي ←</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Results ===== -->
+  <section id="s-result" class="screen">
+    <div class="card">
+      <div class="res-head">
+        <div class="medal" id="medal"></div>
+        <div class="res-name" id="rName"></div>
+        <div class="res-msg" id="rMsg"></div>
+        <div class="res-meta"><span class="chip lv" id="rLevel"></span></div>
+        <div class="ring">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="#efeafc" stroke-width="16"/>
+            <circle id="ringArc" cx="75" cy="75" r="62" fill="none" stroke="var(--ok)" stroke-width="16" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6" style="transition:stroke-dashoffset 1s ease"/>
+          </svg>
+          <div class="c" id="rScore"></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat s1"><div class="v" id="rOk"></div><div class="k">إجابات صح ✅</div></div>
+        <div class="stat s2"><div class="v" id="rBad"></div><div class="k">إجابات غلط ❌</div></div>
+        <div class="stat s3"><div class="v" id="rTime"></div><div class="k">وقت الحل ⏱️</div></div>
+      </div>
+      <div class="note" id="rSkip"></div>
+      <div class="actions" style="margin-top:16px">
+        <button class="btn red" id="reviewBtn">👀 شوف الحل الصح لأخطائك</button>
+        <button class="btn" id="againBtn">🔁 امتحان جديد</button>
+        <button class="btn ghost" id="homeBtn">تغيير المستوى</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Review ===== -->
+  <section id="s-review" class="screen">
+    <div class="top">
+      <span class="chip">📘 مراجعة الأخطاء</span>
+      <span class="chip lv" id="rvCount"></span>
+    </div>
+    <div class="card rv">
+      <div class="qnum" id="rvNum"></div>
+      <div class="qtext" id="rvText"></div>
+      <div class="pair" style="margin-top:16px">
+        <div class="pbox you"><div class="k">إجابتك</div><div class="v" id="rvYou"></div></div>
+        <div class="pbox right"><div class="k">الإجابة الصحيحة</div><div class="v" id="rvRight"></div></div>
+      </div>
+      <div class="rv-label">💡 طريقة الحل خطوة بخطوة:</div>
+      <ol class="steps" id="rvSteps"></ol>
+      <div class="final" id="rvFinal"></div>
+      <div class="nav">
+        <span></span>
+        <button class="btn" id="rvNext">التالي ←</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const R = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const f = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const N = n => `<b class="n">${f(n)}</b>`;
+const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+
+const BOYS = ['أحمد','يوسف','عمر','خالد','محمد','سعد','فهد','علي','زياد','حمزة'];
+const GIRLS = ['سارة','مريم','ليلى','نور','هند','ريم','جنى','لمى','فرح','ملك'];
+// person with gender-aware wording: p.m('اشترى','اشترت')
+function who() { const boy = Math.random() < .5; return { n: pick(boy ? BOYS : GIRLS), m: (a, b) => boy ? a : b }; }
+
+/* Each generator returns { text, ans, unit, steps:[[explanation, equation]] } */
+
+/* ================= LEVEL 1 (6–10) ================= */
+const SMALL = ['قلم','كراسة','عصير','بسكويت','ممحاة','مسطرة','آيس كريم','علبة ألوان','شوكولاتة','براية'];
+const TOYS  = ['لعبة عربية','كرة قدم','قصة مصورة','علبة صلصال','دمية','طيارة ورق','لعبة تركيب'];
+const L1 = [
+  () => { const p = who(), X = R(5,10)*10; let a, b; do { a = R(3,25); b = R(3,25); } while (a + b >= X);
+    const [i1, i2] = shuffle([...SMALL]).slice(0, 2);
+    return { text:`${p.n} ${p.m('معاه','معاها')} ${N(X)} ريال، ${p.m('اشترى','اشترت')} ${i1} بـ ${N(a)} ريال و${i2} بـ ${N(b)} ريال. ${p.m('فاضل معاه','فاضل معاها')} كام ريال؟`,
+      ans:X-a-b, unit:'ريال', steps:[[`نجمع تمن الحاجات اللي ${p.m('اشتراها','اشترتها')}`,`${a} + ${b} = ${a+b}`],[`نطرح المجموع من الفلوس اللي ${p.m('معاه','معاها')}`,`${X} − ${a+b} = ${X-a-b}`]] }; },
+  () => { const p = who(), X = R(10,40), P = X + R(5,30), t = pick(TOYS);
+    return { text:`${p.n} ${p.m('عايز يشتري','عايزة تشتري')} ${t} تمنها ${N(P)} ريال، و${p.m('معاه','معاها')} ${N(X)} ريال بس. ${p.m('محتاج','محتاجة')} كام ريال كمان؟`,
+      ans:P-X, unit:'ريال', steps:[['المبلغ الناقص = تمن اللعبة − الفلوس اللي معانا',`${P} − ${X} = ${P-X}`]] }; },
+  () => { const p = who(), n = R(2,6), pr = R(2,9), it = pick(SMALL);
+    return { text:`${p.n} ${p.m('اشترى','اشترت')} ${N(n)} من ${it}، تمن الواحدة ${N(pr)} ريال. ${p.m('دفع','دفعت')} كام ريال كلهم؟`,
+      ans:n*pr, unit:'ريال', steps:[['التمن الكلي = العدد × تمن الواحدة',`${n} × ${pr} = ${n*pr}`]] }; },
+  () => { const p = who(), s = R(2,10), k = R(3,9), T = s*k, t = pick(TOYS);
+    return { text:`${p.n} ${p.m('بيحوّش','بتحوّش')} ${N(s)} ريال كل يوم. ${p.m('عايز يشتري','عايزة تشتري')} ${t} بـ ${N(T)} ريال. ${p.m('محتاج','محتاجة')} كام يوم؟`,
+      ans:k, unit:'يوم', steps:[['عدد الأيام = تمن اللعبة ÷ اللي بيتحوّش كل يوم',`${T} ÷ ${s} = ${k}`]] }; },
+  () => { const p = who(), n = R(2,5), each = R(2,10), X = n*each;
+    return { text:`${p.n} ${p.m('معاه','معاها')} ${N(X)} ريال، ${p.m('وزّعهم','وزّعتهم')} بالتساوي على ${N(n)} من ${p.m('أصحابه','صاحباتها')}. كل واحد ياخد كام ريال؟`,
+      ans:each, unit:'ريال', steps:[['نقسم المبلغ على عدد الأصحاب',`${X} ÷ ${n} = ${each}`]] }; },
+  () => { const p = who(), a = R(5,20), b = R(5,20), c = R(3, a+b-2);
+    return { text:`${p.n} ${p.m('أخد','أخدت')} ${N(a)} ريال مصروف من بابا و${N(b)} ريال من ماما، و${p.m('صرف','صرفت')} منهم ${N(c)} ريال. ${p.m('فاضل معاه','فاضل معاها')} كام؟`,
+      ans:a+b-c, unit:'ريال', steps:[['نجمع المصروف كله',`${a} + ${b} = ${a+b}`],['نطرح اللي اتصرف',`${a+b} − ${c} = ${a+b-c}`]] }; },
+  () => { const p = who(), pr = R(2,10), k = R(2,10), X = pr*k;
+    return { text:`تمن القلم ${N(pr)} ريال، و${p.n} ${p.m('معاه','معاها')} ${N(X)} ريال. ${p.m('يقدر يشتري','تقدر تشتري')} كام قلم؟`,
+      ans:k, unit:'قلم', steps:[['عدد الأقلام = الفلوس ÷ تمن القلم',`${X} ÷ ${pr} = ${k}`]] }; },
+  () => { const p = who(), note = pick([20,50,100]), pr = R(3, note-2), it = pick([...SMALL,...TOYS]);
+    return { text:`${p.n} ${p.m('اشترى','اشترت')} ${it} بـ ${N(pr)} ريال، و${p.m('دفع','دفعت')} ورقة بـ ${N(note)} ريال. هياخد الباقي كام ريال؟`,
+      ans:note-pr, unit:'ريال', steps:[['الباقي = الورقة − تمن الحاجة',`${note} − ${pr} = ${note-pr}`]] }; },
+  () => { const p = who(), X = R(10,40), G = R(5,30), pr = R(5, X+G-1), t = pick(TOYS);
+    return { text:`${p.n} ${p.m('كان معاه','كان معاها')} ${N(X)} ريال، و${p.m('جدّه','جدّها')} ${p.m('اداه','اداها')} عيدية ${N(G)} ريال، وبعدين ${p.m('اشترى','اشترت')} ${t} بـ ${N(pr)} ريال. ${p.m('فاضل معاه','فاضل معاها')} كام؟`,
+      ans:X+G-pr, unit:'ريال', steps:[['نجمع الفلوس بعد العيدية',`${X} + ${G} = ${X+G}`],['نطرح تمن اللعبة',`${X+G} − ${pr} = ${X+G-pr}`]] }; },
+  () => { const a = R(10,40), d = R(3,15), b1 = pick(BOYS), g1 = pick(GIRLS);
+    return { text:`${b1} معاه ${N(a)} ريال، وأخته ${g1} معاها أكتر منه بـ ${N(d)} ريال. الاتنين معاهم كام ريال مع بعض؟`,
+      ans:a+(a+d), unit:'ريال', steps:[[`نحسب اللي مع ${g1}`,`${a} + ${d} = ${a+d}`],['نجمع فلوس الاتنين',`${a} + ${a+d} = ${2*a+d}`]] }; },
+];
+
+/* ================= LEVEL 2 (10–15) ================= */
+const GADGETS = ['سماعة','ساعة ذكية','جهاز ألعاب','تابلت','دراجة','كاميرا','موبايل'];
+const L2 = [
+  () => { const p = who(), M = R(4,12)*50, save = R(2,6)*25, E = M - save, k = R(3,12), T = save*k, g = pick(GADGETS);
+    return { text:`مصروف ${p.n} الشهري ${N(M)} ريال، ${p.m('بيصرف','بتصرف')} منه ${N(E)} ريال ${p.m('ويحوّش','وتحوّش')} الباقي. ${p.m('عايز يشتري','عايزة تشتري')} ${g} بـ ${N(T)} ريال. ${p.m('محتاج','محتاجة')} كام شهر؟`,
+      ans:k, unit:'شهر', steps:[['التوفير الشهري = المصروف − اللي بيتصرف',`${M} − ${E} = ${save}`],['عدد الشهور = التمن ÷ التوفير الشهري',`${T} ÷ ${save} = ${k}`]] }; },
+  () => { const p = who(), mo = R(5,30)*10, n = pick([3,4,5,6,9,10,12]), D = R(2,10)*50, P = D + mo*n, g = pick(GADGETS);
+    return { text:`${p.n} ${p.m('اشترى','اشترت')} ${g} بـ ${N(P)} ريال، ${p.m('ودفع','ودفعت')} مقدم ${N(D)} ريال، والباقي هيتقسّط على ${N(n)} شهور بالتساوي. القسط الشهري كام؟`,
+      ans:mo, unit:'ريال', steps:[['المتبقي = السعر − المقدم',`${P} − ${D} = ${P-D}`],['القسط الشهري = المتبقي ÷ عدد الشهور',`${P-D} ÷ ${n} = ${mo}`]] }; },
+  () => { const r = pick([10,20,25,50]), P = R(2,25)*20, d = P*r/100, it = pick(['شنطة','جزمة رياضة','جاكيت','لعبة فيديو','ساعة']);
+    return { text:`سعر الـ${it} ${N(P)} ريال وعليه خصم ${N(r)}%. هتدفع كام بعد الخصم؟`,
+      ans:P-d, unit:'ريال', steps:[['قيمة الخصم = السعر × النسبة ÷ 100',`${P} × ${r} ÷ 100 = ${d}`],['السعر بعد الخصم = السعر − الخصم',`${P} − ${d} = ${P-d}`]] }; },
+  () => { const p = who(), n1 = R(2,6), p1 = R(3,15), n2 = R(2,6), p2 = R(2,9), tot = n1*p1 + n2*p2, X = (Math.floor(tot/50)+1)*50;
+    return { text:`${p.n} ${p.m('اشترى','اشترت')} ${N(n1)} كراسات تمن الواحدة ${N(p1)} ريال، و${N(n2)} أقلام تمن الواحد ${N(p2)} ريال، ${p.m('ودفع','ودفعت')} ${N(X)} ريال. ${p.m('هياخد','هتاخد')} باقي كام؟`,
+      ans:X-tot, unit:'ريال', steps:[['تمن الكراسات',`${n1} × ${p1} = ${n1*p1}`],['تمن الأقلام',`${n2} × ${p2} = ${n2*p2}`],['المجموع',`${n1*p1} + ${n2*p2} = ${tot}`],['الباقي',`${X} − ${tot} = ${X-tot}`]] }; },
+  () => { const p = who(), s = R(2,10)*5, k = R(3,10), X = R(2,20)*5, P = X + s*k, g = pick(GADGETS);
+    return { text:`${p.n} ${p.m('معاه','معاها')} ${N(X)} ريال، ${p.m('وبيحوّش','وبتحوّش')} ${N(s)} ريال كل أسبوع. ${p.m('عايز يشتري','عايزة تشتري')} ${g} بـ ${N(P)} ريال. ${p.m('محتاج','محتاجة')} كام أسبوع؟`,
+      ans:k, unit:'أسبوع', steps:[['المبلغ الناقص = التمن − اللي معانا',`${P} − ${X} = ${P-X}`],['عدد الأسابيع = الناقص ÷ التوفير الأسبوعي',`${P-X} ÷ ${s} = ${k}`]] }; },
+  () => { const n = R(3,6), each = R(20,60), D = R(1,4)*5, A = n*each - D;
+    return { text:`${N(n)} أصحاب طلبوا أكل بـ ${N(A)} ريال، ورسوم التوصيل ${N(D)} ريال، وقسموا الحساب كله بالتساوي. كل واحد دفع كام؟`,
+      ans:each, unit:'ريال', steps:[['الحساب الكلي = الأكل + التوصيل',`${A} + ${D} = ${A+D}`],['نصيب كل واحد = الحساب ÷ العدد',`${A+D} ÷ ${n} = ${each}`]] }; },
+  () => { const y = R(4,15), x = 3*y - R(2,6), it = pick(['عصير','زبادي','مياه غازية','كيكة']);
+    return { text:`تمن الـ${it} الواحد ${N(y)} ريال، وفيه عرض: 3 بـ ${N(x)} ريال. لو اشتريت 6 بالعرض، هتوفّر كام ريال عن الشراء بالواحدة؟`,
+      ans:6*y-2*x, unit:'ريال', steps:[['تمن 6 بالواحدة',`6 × ${y} = ${6*y}`],['تمن 6 بالعرض (عرضين)',`2 × ${x} = ${2*x}`],['التوفير',`${6*y} − ${2*x} = ${6*y-2*x}`]] }; },
+  () => { const p = who(), n = R(5,20), c = R(3,12), s = c + R(1,6);
+    return { text:`${p.n} ${p.m('اشترى','اشترت')} ${N(n)} أساور، تكلفة الواحدة ${N(c)} ريال، ${p.m('وباعها','وباعتها')} في معرض المدرسة بـ ${N(s)} ريال للواحدة. ${p.m('كسب','كسبت')} كام ريال؟`,
+      ans:n*(s-c), unit:'ريال', steps:[['المكسب في الواحدة = سعر البيع − التكلفة',`${s} − ${c} = ${s-c}`],['المكسب الكلي = المكسب في الواحدة × العدد',`${s-c} × ${n} = ${n*(s-c)}`]] }; },
+  () => { const K = R(8,15), L = R(4,20), D = K*L, pr = pick([2,3]);
+    return { text:`رحلة مسافتها ${N(D)} كم، والعربية بتمشي ${N(K)} كم بكل لتر بنزين، وسعر اللتر ${N(pr)} ريال. تكلفة البنزين كام؟`,
+      ans:L*pr, unit:'ريال', steps:[['عدد اللترات = المسافة ÷ الكيلومترات لكل لتر',`${D} ÷ ${K} = ${L}`],['التكلفة = اللترات × سعر اللتر',`${L} × ${pr} = ${L*pr}`]] }; },
+  () => { const p = who(), w = R(10,30), h = R(2,6), d = R(3,7);
+    return { text:`${p.n} ${p.m('بيشتغل','بتشتغل')} في الإجازة بـ ${N(w)} ريال في الساعة، ${N(h)} ساعات في اليوم، لمدة ${N(d)} أيام. ${p.m('هيقبض','هتقبض')} كام؟`,
+      ans:w*h*d, unit:'ريال', steps:[['القبض في اليوم = الأجر × الساعات',`${w} × ${h} = ${w*h}`],['القبض الكلي = القبض اليومي × الأيام',`${w*h} × ${d} = ${w*h*d}`]] }; },
+  () => { const m = R(2,6)*5, a = 12*m - R(2,8)*5, sv = pick(['تطبيق ألعاب','منصة أفلام','تطبيق تعليمي']);
+    return { text:`اشتراك ${sv} بـ ${N(m)} ريال في الشهر، أو ${N(a)} ريال للسنة كلها مرة واحدة. لو اشتركت سنوي هتوفّر كام؟`,
+      ans:12*m-a, unit:'ريال', steps:[['تكلفة 12 شهر بالشهري',`12 × ${m} = ${12*m}`],['التوفير = الشهري للسنة − السنوي',`${12*m} − ${a} = ${12*m-a}`]] }; },
+];
+
+/* ================= LEVEL 3 (15–20) ================= */
+function retry(fn) { for (let i = 0; i < 300; i++) { const r = fn(); if (r) return r; } return null; }
+const L3 = [
+  () => { const p = who(), M = R(4,20)*1000, e = pick([40,50,60,70,75,80]), save = M*(100-e)/100, k = R(4,18), T = save*k, g = pick(['عربية مستعملة','لابتوب','رحلة','موتوسيكل']);
+    return { text:`مرتب ${p.n} الشهري ${N(M)} ريال، ${p.m('بيصرف','بتصرف')} ${N(e)}% منه ${p.m('ويحوّش','وتحوّش')} الباقي. ${p.m('عايز يوفّر','عايزة توفّر')} ${N(T)} ريال لـ${g}. ${p.m('محتاج','محتاجة')} كام شهر؟`,
+      ans:k, unit:'شهر', steps:[['نسبة التوفير = 100% − نسبة الصرف',`100% − ${e}% = ${100-e}%`],['التوفير الشهري',`${M} × ${100-e} ÷ 100 = ${save}`],['عدد الشهور = المبلغ المطلوب ÷ التوفير الشهري',`${T} ÷ ${save} = ${k}`]] }; },
+  () => retry(() => { const P = R(5,60)*1000, d = pick([10,20,25]), r = pick([5,10,15,20]), n = pick([6,10,12,24]);
+    const D = P*d/100, rem = P - D, inc = rem*r/100, tot = rem + inc, mo = tot/n;
+    if (!isInt(inc) || !isInt(mo)) return null; const it = pick(['لابتوب','جهاز تكييف','موتوسيكل','جهاز جيم']);
+    return { text:`${it} سعره ${N(P)} ريال. هتدفع مقدم ${N(d)}% من السعر، والباقي يتقسّط على ${N(n)} شهر بزيادة ${N(r)}% على المبلغ المتبقي. القسط الشهري كام؟`,
+      ans:mo, unit:'ريال', steps:[['المقدم',`${f(P)} × ${d} ÷ 100 = ${f(D)}`],['المتبقي = السعر − المقدم',`${f(P)} − ${f(D)} = ${f(rem)}`],['قيمة الزيادة',`${f(rem)} × ${r} ÷ 100 = ${f(inc)}`],['المتبقي بعد الزيادة',`${f(rem)} + ${f(inc)} = ${f(tot)}`],['القسط = المتبقي بعد الزيادة ÷ عدد الشهور',`${f(tot)} ÷ ${n} = ${f(mo)}`]] }; }),
+  () => retry(() => { const P = R(4,60)*100, r = pick([10,15,20,25,30]), after = P*(100-r)/100, vat = after*15/100, fin = after + vat;
+    if (!isInt(after) || !isInt(vat)) return null; const it = pick(['جوال','شاشة','غسالة','ثلاجة','كنبة']);
+    return { text:`سعر الـ${it} ${N(P)} ريال، وعليه خصم ${N(r)}%، وبعد الخصم بتتضاف ضريبة القيمة المضافة 15%. هتدفع كام في الآخر؟`,
+      ans:fin, unit:'ريال', steps:[['قيمة الخصم',`${f(P)} × ${r} ÷ 100 = ${f(P-after)}`],['السعر بعد الخصم',`${f(P)} − ${f(P-after)} = ${f(after)}`],['الضريبة 15% على السعر بعد الخصم',`${f(after)} × 15 ÷ 100 = ${f(vat)}`],['المطلوب دفعه',`${f(after)} + ${f(vat)} = ${f(fin)}`]] }; }),
+  () => retry(() => { const p = who(), c = R(2,80)*50, r = pick([10,15,20,25,30,40]), prof = c*r/100;
+    if (!isInt(prof)) return null;
+    return { text:`${p.n} ${p.m('اشترى','اشترت')} بضاعة بـ ${N(c)} ريال، ${p.m('وعايز','وعايزة')} ${p.m('يكسب','تكسب')} ${N(r)}% منها. ${p.m('لازم يبيعها','لازم تبيعها')} بكام؟`,
+      ans:c+prof, unit:'ريال', steps:[['قيمة المكسب = التكلفة × النسبة ÷ 100',`${f(c)} × ${r} ÷ 100 = ${f(prof)}`],['سعر البيع = التكلفة + المكسب',`${f(c)} + ${f(prof)} = ${f(c+prof)}`]] }; }),
+  () => { const p = who(), a = R(2,10)*50, d = R(1,5)*25, n = R(4,12), last = a + (n-1)*d, sum = (a+last)*n/2;
+    return { text:`${p.n} ${p.m('قرر','قررت')} ${p.m('يحوّش','تحوّش')} ${N(a)} ريال أول شهر، ${p.m('ويزوّد','وتزوّد')} ${N(d)} ريال كل شهر عن اللي قبله. ${p.m('هيكون حوّش','هتكون حوّشت')} كام بعد ${N(n)} شهور؟`,
+      ans:sum, unit:'ريال', steps:[['توفير آخر شهر = أول شهر + (عدد الشهور − 1) × الزيادة',`${a} + (${n} − 1) × ${d} = ${last}`],['المجموع = (أول شهر + آخر شهر) × عدد الشهور ÷ 2',`(${a} + ${last}) × ${n} ÷ 2 = ${f(sum)}`]] }; },
+  () => retry(() => { const P = R(40,120)*1000, D = R(5,20)*1000, m = R(10,40)*100, n = pick([24,36,48,60]), tot = D + m*n;
+    if (tot <= P) return null;
+    return { text:`عربية سعرها كاش ${N(P)} ريال، أو بالتقسيط: مقدم ${N(D)} ريال + قسط ${N(m)} ريال شهرياً لمدة ${N(n)} شهر. التقسيط هيكلّفك زيادة كام عن الكاش؟`,
+      ans:tot-P, unit:'ريال', steps:[['مجموع الأقساط',`${f(m)} × ${n} = ${f(m*n)}`],['إجمالي التقسيط = المقدم + الأقساط',`${f(D)} + ${f(m*n)} = ${f(tot)}`],['الزيادة = التقسيط − الكاش',`${f(tot)} − ${f(P)} = ${f(tot-P)}`]] }; }),
+  () => { const avg = R(15,60)*100, x = R(1,8)*50, y = R(1,8)*50, a = avg + x, b = avg - y, c = avg + y - x;
+    return { text:`أسرة صرفت في 3 شهور: ${N(a)} ريال، ${N(b)} ريال، و${N(c)} ريال. متوسط الصرف الشهري كام؟`,
+      ans:avg, unit:'ريال', steps:[['نجمع مصروف الـ3 شهور',`${f(a)} + ${f(b)} + ${f(c)} = ${f(3*avg)}`],['المتوسط = المجموع ÷ 3',`${f(3*avg)} ÷ 3 = ${f(avg)}`]] }; },
+  () => { const p = who(), M = R(5,20)*1000, r = pick([5,10,15,20]), inc = M*r/100, nM = M + inc, E = R(Math.floor(nM*0.5/100), Math.floor(nM*0.9/100))*100;
+    return { text:`مرتب ${p.n} ${N(M)} ريال، ${p.m('وخد','وخدت')} زيادة ${N(r)}%. لو ${p.m('بيصرف','بتصرف')} ${N(E)} ريال في الشهر، ${p.m('هيوفّر','هتوفّر')} كام شهرياً بعد الزيادة؟`,
+      ans:nM-E, unit:'ريال', steps:[['قيمة الزيادة',`${f(M)} × ${r} ÷ 100 = ${f(inc)}`],['المرتب الجديد',`${f(M)} + ${f(inc)} = ${f(nM)}`],['التوفير = المرتب الجديد − المصاريف',`${f(nM)} − ${f(E)} = ${f(nM-E)}`]] }; },
+  () => { const p = who(), d = R(10,100)*4, X = d*3.75, s = R(5, d-5);
+    return { text:`${p.n} ${p.m('مسافر','مسافرة')} ${p.m('ومعاه','ومعاها')} ${N(X)} ريال، ${p.m('حوّلهم','حوّلتهم')} لدولار (الدولار = 3.75 ريال)، ${p.m('وصرف','وصرفت')} ${N(s)} دولار. فاضل كام دولار؟`,
+      ans:d-s, unit:'دولار', steps:[['عدد الدولارات = الريالات ÷ سعر الدولار',`${f(X)} ÷ 3.75 = ${d}`],['الباقي = الدولارات − اللي اتصرف',`${d} − ${s} = ${d-s}`]] }; },
+  () => { const diff = R(2,10)*10, k = R(3,12), b = R(5,20)*10, a = b + diff, fee = diff*k;
+    return { text:`نادي رياضي عنده نظامين: (أ) ${N(a)} ريال في الشهر، أو (ب) رسوم اشتراك ${N(fee)} ريال مرة واحدة + ${N(b)} ريال في الشهر. بعد كام شهر التكلفة الكلية للنظامين تتساوى؟`,
+      ans:k, unit:'شهر', steps:[['الفرق في الشهر بين النظامين',`${a} − ${b} = ${diff}`],['عدد الشهور = رسوم الاشتراك ÷ الفرق الشهري',`${fee} ÷ ${diff} = ${k}`]] }; },
+  () => retry(() => { const p = who(), P = R(5,50)*1000, r = pick([5,10,20]), y1 = P*(100+r)/100, y2 = y1*(100+r)/100;
+    if (!isInt(y1) || !isInt(y2)) return null;
+    return { text:`${p.n} ${p.m('استثمر','استثمرت')} ${N(P)} ريال بربح ${N(r)}% سنوياً (ربح مركّب: الربح بيتحسب على المبلغ الجديد كل سنة). المبلغ هيبقى كام بعد سنتين؟`,
+      ans:y2, unit:'ريال', steps:[['ربح السنة الأولى',`${f(P)} × ${r} ÷ 100 = ${f(y1-P)}`],['المبلغ بعد سنة',`${f(P)} + ${f(y1-P)} = ${f(y1)}`],['ربح السنة التانية (على المبلغ الجديد)',`${f(y1)} × ${r} ÷ 100 = ${f(y2-y1)}`],['المبلغ بعد سنتين',`${f(y1)} + ${f(y2-y1)} = ${f(y2)}`]] }; }),
+];
+
+const LEVELS = {
+  1: { name:'المستوى الأول (6–10)', pool:L1, c:'--l1', cs:'--l1s' },
+  2: { name:'المستوى الثاني (10–15)', pool:L2, c:'--l2', cs:'--l2s' },
+  3: { name:'المستوى الثالث (15–20)', pool:L3, c:'--l3', cs:'--l3s' },
+};
+
+/* ================= state ================= */
+let S = null, tick = null, level = null;
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo({ top:0, behavior:'smooth' }); }
+function setTheme(l) { const r = document.documentElement.style, L = LEVELS[l]; r.setProperty('--accent', `var(${L.c})`); r.setProperty('--accents', `var(${L.cs})`); }
+function fmtTime(ms) { const t = Math.round(ms/1000), m = Math.floor(t/60), s = t % 60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+function timeWords(ms) { const t = Math.round(ms/1000), m = Math.floor(t/60), s = t % 60; return (m ? `${m} دقيقة و` : '') + `${s} ثانية`; }
+
+// accept Arabic-Indic digits, Arabic decimal separator and thousands commas
+function parseNum(v) {
+  v = String(v).trim().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+       .replace(/٫/g, '.').replace(/[,٬\s]/g, '');
+  if (!/^-?\d+(\.\d+)?$/.test(v)) return NaN;
+  return parseFloat(v);
+}
+
+/* ================= start ================= */
+try { const nm = localStorage.getItem('mx_name'); if (nm) $('#name').value = nm; } catch (e) {}
+document.querySelectorAll('.lvl').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.lvl').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel'); level = +b.dataset.l; setTheme(level); $('#startErr').textContent = '';
+});
+$('#startBtn').onclick = () => {
+  const name = $('#name').value.trim();
+  if (!name) { $('#startErr').textContent = 'اكتب اسمك الأول ✍️'; $('#name').focus(); return; }
+  if (!level) { $('#startErr').textContent = 'اختار المستوى 👆'; return; }
+  try { localStorage.setItem('mx_name', name); } catch (e) {}
+  startExam(name, level);
+};
+$('#name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#startBtn').click(); });
+
+function startExam(name, lv) {
+  const gens = shuffle([...LEVELS[lv].pool]).slice(0, 10);
+  S = { name, lv, qs: gens.map(g => g()), i: 0, given: Array(10).fill(null), res: Array(10).fill(null), start: Date.now(), end: null };
+  setTheme(lv);
+  $('#exName').textContent = name; $('#exLevel').textContent = LEVELS[lv].name;
+  $('#dots').innerHTML = S.qs.map((_, i) => `<div class="dot" id="d${i}">${i+1}</div>`).join('');
+  clearInterval(tick); $('#timer').textContent = '00:00';
+  tick = setInterval(() => $('#timer').textContent = fmtTime(Date.now() - S.start), 500);
+  show('s-exam'); renderQ();
+}
+
+function renderQ() {
+  const q = S.qs[S.i];
+  $('#qNum').textContent = `السؤال ${S.i+1} من 10`;
+  $('#qText').innerHTML = q.text;
+  $('#unit').textContent = q.unit;
+  const inp = $('#ans'); inp.value = ''; inp.disabled = false;
+  $('#ansBox').className = 'ansbox';
+  $('#fb').className = 'fb'; $('#fb').innerHTML = '';
+  $('#checkBtn').disabled = false;
+  $('#nextBtn').innerHTML = S.i === 9 ? 'إنهاء الامتحان 🏁' : 'التالي ←';
+  $('#skipNote').style.visibility = 'visible';
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('cur', i === S.i));
+  setTimeout(() => inp.focus(), 50);
+}
+
+function check() {
+  if (S.res[S.i] !== null) return;
+  const raw = $('#ans').value, v = parseNum(raw), fb = $('#fb');
+  if (raw.trim() === '' || isNaN(v)) {
+    fb.className = 'fb hint'; fb.textContent = raw.trim() === '' ? '✍️ اكتب الناتج الأول' : '🔢 اكتب رقم بس (من غير حروف)';
+    $('#ansBox').classList.add('shake'); setTimeout(() => $('#ansBox').classList.remove('shake'), 400); return;
+  }
+  const ok = Math.abs(v - S.qs[S.i].ans) < 0.01;
+  S.given[S.i] = v; S.res[S.i] = ok;
+  $('#ans').disabled = true; $('#checkBtn').disabled = true;
+  $('#ansBox').classList.add(ok ? 'ok' : 'bad');
+  fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = ok ? pick(['✅ إجابة صح! برافو عليك 👏','✅ صح! شاطر 🌟','✅ ممتاز! كمّل كده 💪']) : '❌ إجابة غلط — هتشوف الحل الصح في آخر الامتحان';
+  const dot = $('#d' + S.i); dot.classList.add(ok ? 'ok' : 'bad');
+  $('#skipNote').style.visibility = 'hidden';
+  $('#nextBtn').focus();
+}
+$('#checkBtn').onclick = check;
+$('#ans').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+
+$('#nextBtn').onclick = () => {
+  if (S.res[S.i] === null) { S.res[S.i] = false; $('#d' + S.i).classList.add('skip'); } // skipped = counted wrong
+  if (S.i < 9) { S.i++; renderQ(); } else finish();
+};
+
+/* ================= results ================= */
+function finish() {
+  S.end = Date.now(); clearInterval(tick);
+  const ok = S.res.filter(x => x).length, bad = 10 - ok, skipped = S.given.filter(x => x === null).length;
+  $('#rName').textContent = S.name;
+  $('#rLevel').textContent = LEVELS[S.lv].name;
+  $('#rOk').textContent = ok; $('#rBad').textContent = bad;
+  $('#rTime').textContent = fmtTime(S.end - S.start);
+  $('#rScore').textContent = `${ok}/10`;
+  const [m, msg] = ok === 10 ? ['🏆','عبقري! 10 من 10 من غير ولا غلطة'] : ok >= 8 ? ['🥇','رائع جداً! قربت توصل للعلامة الكاملة'] : ok >= 5 ? ['🥈','كويس! راجع أخطاءك وهتبقى أحسن'] : ['💪','محتاج تمرين شوية — راجع الحلول وجرّب تاني'];
+  $('#medal').textContent = m; $('#rMsg').textContent = `${msg} — وقت الحل: ${timeWords(S.end - S.start)}`;
+  $('#rSkip').textContent = skipped ? `منهم ${skipped} ${skipped === 1 ? 'سؤال' : 'أسئلة'} اتساب من غير إجابة (اتحسب غلط)` : '';
+  const arc = $('#ringArc'); arc.style.stroke = ok >= 5 ? 'var(--ok)' : 'var(--bad)'; arc.style.strokeDashoffset = 389.6;
+  $('#reviewBtn').style.display = bad ? '' : 'none';
+  $('#reviewBtn').innerHTML = `👀 شوف الحل الصح لأخطائك (${bad})`;
+  show('s-result');
+  requestAnimationFrame(() => setTimeout(() => arc.style.strokeDashoffset = 389.6 * (1 - ok/10), 80));
+}
+$('#againBtn').onclick = () => startExam(S.name, S.lv);
+$('#homeBtn').onclick = () => show('s-start');
+
+/* ================= review ================= */
+let RV = null;
+$('#reviewBtn').onclick = () => { RV = { list: S.res.map((r, i) => r ? -1 : i).filter(i => i >= 0), k: 0 }; renderRV(); show('s-review'); };
+function renderRV() {
+  const idx = RV.list[RV.k], q = S.qs[idx], g = S.given[idx];
+  $('#rvCount').textContent = `${RV.k+1} من ${RV.list.length}`;
+  $('#rvNum').textContent = `السؤال رقم ${idx+1}`;
+  $('#rvText').innerHTML = q.text;
+  $('#rvYou').textContent = g === null ? 'لم تُجب' : f(g);
+  $('#rvRight').textContent = `${f(q.ans)} ${q.unit}`;
+  $('#rvSteps').innerHTML = q.steps.map(([t, e]) => `<li><div>${t}<br><span class="eq">${e}</span></div></li>`).join('');
+  $('#rvFinal').textContent = `✅ الإجابة النهائية: ${f(q.ans)} ${q.unit}`;
+  $('#rvNext').innerHTML = RV.k === RV.list.length - 1 ? 'خلصت المراجعة ✔' : 'التالي ←';
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+$('#rvNext').onclick = () => { if (RV.k < RV.list.length - 1) { RV.k++; renderRV(); } else show('s-result'); };
+</script>
+<script src="../../js/pwa.js"></script>
+</body>
+</html>
