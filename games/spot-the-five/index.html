@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Spot the Five</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@400;600;800&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../../fonts/fonts.css">
 <style>
 /* Layout: three screens (start → game → result) in one column; game has a sticky status bar with a big level clock over two pictures; overlays for countdown, picture-done, game-over and Top 10 */
 :root{
@@ -1251,7 +1251,7 @@ ar:{
   lv:{beginner:'مبتدئ',intermediate:'متوسط',hard:'صعب',extreme:'صعب جدًا'},
   lvb:{beginner:'أشياء كاملة تختفي أو تظهر، وتغييرات كبيرة في الألوان.',intermediate:'أجزاء أصغر تتغير: أبواب، أعلام، نوافذ، مخالب.',hard:'عُدّ بدقة: أشعة، ثمار، أشواك، شموع، بتلات.',extreme:'تغييرات دقيقة جدًا في الحجم والزاوية والموقع.'}
 }};
-let lang='en';try{lang=localStorage.getItem('spot5-lang')||((navigator.language||'').startsWith('ar')?'ar':'en')}catch(e){}
+let lang='en';try{lang=localStorage.getItem('spot5-lang')||localStorage.getItem('fg-lang')||((navigator.language||'').startsWith('ar')?'ar':'en')}catch(e){}
 const t=(k,...a)=>{const v=T[lang][k];return typeof v==='function'?v(...a):v;};
 const lvName=k=>T[lang].lv[k], sceneTitle=sc=>lang==='ar'?sc.ar:sc.name;
 

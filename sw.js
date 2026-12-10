@@ -1,10 +1,12 @@
 /* Family Games — service worker
  * - Precaches the app shell + the three games so they work offline.
  * - Pages: network-first (new versions show up when online), cache fallback offline.
- * - Static files & Google Fonts: stale-while-revalidate.
- * Bump VERSION on every release so old caches are dropped.
+ * - Static files (scripts, icons, bundled fonts): stale-while-revalidate.
+ * - Self-updating: every time the app is opened online, pwa.js sends REFRESH and the
+ *   precache is revalidated in the background, so no manual version bump is needed.
+ *   Only change VERSION when the PRECACHE list itself changes (files added/removed).
  */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = 'family-games-' + VERSION;
 
 const PRECACHE = [
@@ -17,6 +19,13 @@ const PRECACHE = [
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
+  './fonts/fonts.css',
+  './fonts/cairo-arabic-wght-normal.woff2',
+  './fonts/cairo-latin-wght-normal.woff2',
+  './fonts/nunito-latin-wght-normal.woff2',
+  './fonts/baloo-2-latin-wght-normal.woff2',
+  './fonts/baloo-bhaijaan-2-arabic-wght-normal.woff2',
+  './fonts/baloo-bhaijaan-2-latin-wght-normal.woff2',
   './games/spot-the-five/',
   './games/spot-the-five/index.html',
   './games/family-buzzle/',
@@ -37,16 +46,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+/* Re-download anything that changed on the server. 'no-cache' makes the browser revalidate
+ * with the server (cheap 304 responses when nothing changed). Failures are ignored (offline). */
+function refreshPrecache() {
+  return caches.open(CACHE).then((c) =>
+    Promise.all(PRECACHE.map((u) =>
+      fetch(new Request(u, { cache: 'no-cache' }))
+        .then((res) => { if (res && res.ok) return c.put(u, res); })
+        .catch(() => {})
+    ))
+  );
+}
+
 self.addEventListener('message', (e) => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data === 'REFRESH') e.waitUntil(refreshPrecache());
 });
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (url.origin !== self.location.origin && !isFont) return;
+  if (url.origin !== self.location.origin) return;
 
   // HTML pages: network first, fall back to cache when offline
   if (req.mode === 'navigate') {

@@ -1,6 +1,7 @@
 /* Shared PWA helper — loaded by the launcher and by every game page.
  * 1) Registers the service worker (scope = app root, works under /Onlinegame/ on GitHub Pages).
- * 2) Inside a game, adds a small floating "home" button back to the launcher.
+ * 2) Once per app session, asks the service worker to refresh its offline copy (auto-update).
+ * 3) Inside a game, adds a small floating "home" button back to the launcher.
  */
 (function () {
   // Resolve the app root from this script's own URL (…/js/pwa.js -> …/)
@@ -12,6 +13,14 @@
       navigator.serviceWorker.register(root + 'sw.js', { scope: root }).catch(function (e) {
         console.warn('SW registration failed', e);
       });
+      // Auto-update: refresh the offline copy once per app session while online
+      try {
+        if (navigator.onLine && !sessionStorage.getItem('fg-refreshed')) {
+          navigator.serviceWorker.ready.then(function (reg) {
+            if (reg.active) { reg.active.postMessage('REFRESH'); sessionStorage.setItem('fg-refreshed', '1'); }
+          });
+        }
+      } catch (e) {}
     });
   }
 

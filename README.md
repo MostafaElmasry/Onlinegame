@@ -11,7 +11,7 @@ Three family games in one installable, responsive Progressive Web App:
 ## Features
 - Installable on Android, iOS (Add to Home Screen), Windows/macOS (Chrome/Edge)
 - Works offline after the first visit (service worker cache)
-- Responsive layout, RTL Arabic + English launcher
+- Responsive layout, Arabic (RTL) + English in the launcher and all three games — one shared language choice
 - Floating 🏠 button in every game to return to the launcher
 - No build step, no server code — plain static files
 
@@ -22,6 +22,7 @@ manifest.webmanifest    PWA manifest (icons, shortcuts to each game)
 sw.js                   Service worker (offline cache)
 js/pwa.js               Shared: registers the SW + adds the home button in games
 icons/                  App icons (192, 512, maskable, apple-touch, favicon)
+fonts/                  Self-hosted fonts (Cairo, Nunito, Baloo 2, Baloo Bhaijaan 2 — SIL OFL 1.1)
 games/<game>/index.html Each game, self-contained
 ```
 
@@ -31,8 +32,8 @@ games/<game>/index.html Each game, self-contained
 3. App URL: `https://mostafaelmasry.github.io/Onlinegame/`
 
 ## Releasing an update
-Edit a game, then bump `VERSION` in `sw.js` (e.g. `v1.0.1`) so installed devices pick up the new files.
+Just push. Installed devices revalidate their offline copy each time the app is opened online, so they pick up changes automatically. Bump `VERSION` in `sw.js` only when you add or remove files in its `PRECACHE` list.
 
 ## Notes
 - Scores/Top 10 are stored per device (`localStorage`). The shared online leaderboard in Spot the Five only works inside the Claude artifact; the PWA automatically falls back to local mode.
-- Fonts load from Google Fonts and are cached for offline use after the first online visit.
+- Fonts are bundled in `fonts/` (no Google Fonts request), so the app makes no third-party requests and works offline from the first visit.
