@@ -12,8 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Family Buzzle</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../fonts/fonts.css">
 <style>
   :root{
     --bg:#FFF8EE; --ink:#1F2937; --muted:#6B7280; --card:#FFFFFF; --line:#EADFCF;
@@ -62,7 +61,7 @@
   .hud .player{color:var(--muted);font-size:14px}
   .clock{font-weight:800;font-size:22px;direction:ltr;background:#fff;border:1px solid var(--line);
     border-radius:12px;padding:4px 12px;min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
-  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px;direction:rtl}
+  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}
   .dots i{width:12px;height:12px;border-radius:50%;background:#EADFCF;display:block}
   .dots i.done{background:var(--primary)}
   .dots i.cur{background:#fff;box-shadow:0 0 0 3px var(--path) inset}
@@ -72,7 +71,8 @@
   .msg.warn{color:#C2410C}
   .controls{display:flex;gap:10px;justify-content:center}
 
-  .win{display:none;justify-content:center;margin-top:14px;direction:rtl}
+  .win{display:none;justify-content:center;margin-top:14px;direction:ltr}
+  html[dir=rtl] .win{direction:rtl}
   .win.show{display:flex;animation:fade .3s ease}
   .win .box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;text-align:center;
     width:min(86%,320px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
@@ -88,10 +88,12 @@
   .res-head .total{font-size:16px;color:var(--muted);margin-top:2px}
   .res-head .total b{color:var(--ink);font-size:22px;direction:ltr;display:inline-block}
   table{width:100%;border-collapse:collapse;font-size:16px}
-  th{color:var(--muted);font-weight:600;font-size:14px;text-align:right;padding:6px 8px;border-bottom:2px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:14px;text-align:start;padding:6px 8px;border-bottom:2px solid var(--line)}
   td{padding:9px 8px;border-bottom:1px solid #F3EADC}
   td.time{direction:ltr;text-align:left;font-weight:700;font-variant-numeric:tabular-nums}
   th.time{text-align:left}
+  html[dir=ltr] td.time,html[dir=ltr] th.time{text-align:right}
+  .langbar{display:flex;justify-content:flex-end;margin-bottom:-6px}
   tr.fast td{background:#ECFDF5}
   .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);background:#DCFCE7;border-radius:999px;padding:0 8px;margin-inline-start:6px}
   tfoot td{font-weight:800;border-bottom:none;border-top:2px solid var(--line)}
@@ -102,20 +104,21 @@
 
   <!-- ============ Start screen ============ -->
   <section id="s-start" class="screen active">
+    <div class="langbar"><button class="btn ghost" id="langBtn" type="button">English</button></div>
     <div class="brand">
       <h1>Family <span>Buzzle</span></h1>
-      <p>لعبة توصيل الأرقام للعائلة</p>
+      <p data-i="tagline">لعبة توصيل الأرقام للعائلة</p>
     </div>
 
     <form id="startForm" class="card" autocomplete="off">
-      <label for="nameInput">ما اسمك؟</label>
+      <label for="nameInput" data-i="askName">ما اسمك؟</label>
       <input id="nameInput" type="text" maxlength="24" placeholder="اكتب اسمك هنا">
     </form>
 
     <div class="card">
-      <h2>طريقة اللعب</h2>
+      <h2 data-i="howTitle">طريقة اللعب</h2>
       <div class="how">
-        <ol class="rules">
+        <ol class="rules" id="rules">
           <li>ابدأ من <b>الرقم 1</b> واسحب بإصبعك (أو بالفأرة) إلى المربع المجاور.</li>
           <li>مُرّ على الأرقام <b>بالترتيب</b>: 1 ثم 2 ثم 3 … حتى آخر رقم.</li>
           <li>يجب أن <b>تملأ كل المربعات</b>، ولا تمر على أي مربع مرتين.</li>
@@ -125,8 +128,8 @@
         </ol>
         <div class="demo"><svg id="demoSvg" xmlns="http://www.w3.org/2000/svg" aria-label="مثال على الحل"></svg></div>
       </div>
-      <p class="note">أمامك <b>10 ألغاز</b> تزداد صعوبة. الوقت يُحسب لكل لغز، وفي النهاية ترى نتيجتك. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!</p>
-      <div class="start-row"><button id="startBtn" class="btn" type="button" disabled>ابدأ اللعب</button></div>
+      <p class="note" data-ih="note">أمامك <b>10 ألغاز</b> تزداد صعوبة. الوقت يُحسب لكل لغز، وفي النهاية ترى نتيجتك. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!</p>
+      <div class="start-row"><button id="startBtn" class="btn" type="button" disabled data-i="start">ابدأ اللعب</button></div>
     </div>
   </section>
 
@@ -154,8 +157,8 @@
 
     <div class="msg" id="msg"></div>
     <div class="controls" id="controls">
-      <button class="btn ghost" id="undoBtn" type="button">تراجع</button>
-      <button class="btn ghost" id="resetBtn" type="button">ابدأ اللغز من جديد</button>
+      <button class="btn ghost" id="undoBtn" type="button" data-i="undo">تراجع</button>
+      <button class="btn ghost" id="resetBtn" type="button" data-i="reset">ابدأ اللغز من جديد</button>
     </div>
   </section>
 
@@ -174,16 +177,16 @@
         </svg>
       </div>
       <h2 id="endTitle">أحسنت!</h2>
-      <div class="total">أنهيت الألغاز العشرة في <b id="totalTime">0:00</b></div>
+      <div class="total"><span data-i="finished">أنهيت الألغاز العشرة في</span> <b id="totalTime">0:00</b></div>
     </div>
     <div class="card">
       <table>
-        <thead><tr><th>اللغز</th><th>الحجم</th><th class="time">الوقت</th></tr></thead>
+        <thead><tr><th data-i="thPuzzle">اللغز</th><th data-i="thSize">الحجم</th><th class="time" data-i="thTime">الوقت</th></tr></thead>
         <tbody id="resBody"></tbody>
-        <tfoot><tr><td colspan="2">المجموع</td><td class="time" id="resTotal"></td></tr></tfoot>
+        <tfoot><tr><td colspan="2" data-i="total">المجموع</td><td class="time" id="resTotal"></td></tr></tfoot>
       </table>
     </div>
-    <div class="start-row"><button class="btn" id="againBtn" type="button">العب مرة أخرى</button></div>
+    <div class="start-row"><button class="btn" id="againBtn" type="button" data-i="again">العب مرة أخرى</button></div>
   </section>
 
 </div>
@@ -303,6 +306,47 @@ function demoTick(){
 function startDemo(){stopDemo();demoStep=0;demoTick();demoTimer=setInterval(demoTick,550);}
 function stopDemo(){if(demoTimer)clearInterval(demoTimer);demoTimer=null;}
 
+
+/* ---------- Language (shared with the launcher via localStorage 'fg-lang') ---------- */
+const T={
+ ar:{lang:'English',tagline:'لعبة توصيل الأرقام للعائلة',askName:'ما اسمك؟',namePh:'اكتب اسمك هنا',howTitle:'طريقة اللعب',
+  rules:['ابدأ من <b>الرقم 1</b> واسحب بإصبعك (أو بالفأرة) إلى المربع المجاور.','مُرّ على الأرقام <b>بالترتيب</b>: 1 ثم 2 ثم 3 … حتى آخر رقم.',
+   'يجب أن <b>تملأ كل المربعات</b>، ولا تمر على أي مربع مرتين.','تتحرك <b>يمينًا أو يسارًا أو أعلى أو أسفل</b> فقط، بدون حركة قطرية.',
+   'الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره.','إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>.'],
+  note:'أمامك <b>10 ألغاز</b> تزداد صعوبة. الوقت يُحسب لكل لغز، وفي النهاية ترى نتيجتك. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!',
+  start:'ابدأ اللعب',undo:'تراجع',reset:'ابدأ اللغز من جديد',finished:'أنهيت الألغاز العشرة في',thPuzzle:'اللغز',thSize:'الحجم',thTime:'الوقت',
+  total:'المجموع',again:'العب مرة أخرى',demoAria:'مثال على الحل',boardAria:'لوحة اللغز',
+  lvl:i=>'اللغز '+i+' من 10',player:n=>'اللاعب: '+n,puzzle:i=>'اللغز '+i,fastest:'الأسرع',
+  wall:'لا يمكنك عبور الجدار',order:n=>'يجب أن تمر على الرقم '+n+' أولاً',end:'وصلت إلى آخر رقم وبقيت مربعات فارغة، ارجع للخلف',
+  from1:'ابدأ من الرقم 1',from1drag:'ابدأ من الرقم 1 واسحب',praise:['أحسنت','ممتاز','رائع','عمل جميل','مذهل'],
+  praiseName:(w,n)=>w+' يا '+n+'!',seeResult:'شاهد النتيجة',next:'اللغز التالي'},
+ en:{lang:'العربية',tagline:'A connect-the-numbers game for the family',askName:'What is your name?',namePh:'Type your name here',howTitle:'How to play',
+  rules:['Start at <b>number 1</b> and drag with your finger (or mouse) to the next square.','Pass through the numbers <b>in order</b>: 1, then 2, then 3 … up to the last number.',
+   'You must <b>fill every square</b>, and never cross a square twice.','Move <b>right, left, up or down</b> only — no diagonal moves.',
+   'A thick black line is a <b>wall</b> you cannot cross.','If you make a mistake, drag back along your line or press <b>Undo</b>.'],
+  note:'There are <b>10 puzzles</b> that get harder. Each puzzle is timed, and you see your result at the end. Everyone in the family plays the same puzzles, so compare your times!',
+  start:'Start playing',undo:'Undo',reset:'Restart puzzle',finished:'You finished all ten puzzles in',thPuzzle:'Puzzle',thSize:'Size',thTime:'Time',
+  total:'Total',again:'Play again',demoAria:'Example solution',boardAria:'Puzzle board',
+  lvl:i=>'Puzzle '+i+' of 10',player:n=>'Player: '+n,puzzle:i=>'Puzzle '+i,fastest:'Fastest',
+  wall:'You cannot cross the wall',order:n=>'You must pass through number '+n+' first',end:'You reached the last number with empty squares left — go back',
+  from1:'Start at number 1',from1drag:'Start at number 1 and drag',praise:['Well done','Excellent','Great','Nice work','Amazing'],
+  praiseName:(w,n)=>w+', '+n+'!',seeResult:'See your result',next:'Next puzzle'}
+};
+let lang=(()=>{try{return localStorage.getItem('fg-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
+const t=(k,...a)=>{const v=T[lang][k];return typeof v==='function'?v(...a):v;};
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i);});
+  document.querySelectorAll('[data-ih]').forEach(el=>{el.innerHTML=t(el.dataset.ih);});
+  document.getElementById('rules').innerHTML=t('rules').map(r=>'<li>'+r+'</li>').join('');
+  document.getElementById('nameInput').placeholder=t('namePh');
+  document.getElementById('demoSvg').setAttribute('aria-label',t('demoAria'));
+  document.getElementById('board').setAttribute('aria-label',t('boardAria'));
+  document.getElementById('langBtn').textContent=t('lang');
+}
+document.getElementById('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('fg-lang',lang)}catch(e){}applyLang();};
+applyLang();
+
 /* ---------- Game state ---------- */
 const $=id=>document.getElementById(id);
 const game={name:'',level:0,times:[],puz:null,path:[],start:0,tick:null,solved:false,dragging:false};
@@ -323,9 +367,9 @@ function canStep(from,to){
   return 'ok';
 }
 function explain(r){
-  if(r==='wall')say('لا يمكنك عبور الجدار',true);
-  else if(r==='order')say('يجب أن تمر على الرقم '+nextExpected()+' أولاً',true);
-  else if(r==='end')say('وصلت إلى آخر رقم وبقيت مربعات فارغة، ارجع للخلف',true);
+  if(r==='wall')say(t('wall'),true);
+  else if(r==='order')say(t('order',nextExpected()),true);
+  else if(r==='end')say(t('end'),true);
 }
 
 /* Walk the path one cell at a time toward the cell under the finger */
@@ -362,7 +406,7 @@ board.addEventListener('pointerdown',e=>{
   const p=game.puz;
   if(game.path.length===0){
     if(p.numAt[c]===1){game.path=[c];game.dragging=true;say('');}
-    else{say('ابدأ من الرقم 1',true);return;}
+    else{say(t('from1'),true);return;}
   }else{
     const idx=game.path.indexOf(c);
     if(idx>=0){game.path.length=idx+1;game.dragging=true;say('');}
@@ -381,7 +425,7 @@ board.addEventListener('pointermove',e=>{
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>board.addEventListener(ev,()=>game.dragging=false));
 
 $('undoBtn').onclick=()=>{if(game.solved)return;game.path.pop();say('');update();};
-$('resetBtn').onclick=()=>{if(game.solved)return;game.path=[];say('ابدأ من الرقم 1 واسحب');update();};
+$('resetBtn').onclick=()=>{if(game.solved)return;game.path=[];say(t('from1drag'));update();};
 
 function update(){
   renderBoard(board,game.puz,game.path,false);
@@ -395,12 +439,12 @@ function renderDots(){
 }
 function startLevel(i){
   game.level=i;game.puz=PUZZLES[i];game.path=[];game.solved=false;game.dragging=false;
-  $('lvlLabel').textContent='اللغز '+(i+1)+' من 10';
-  $('playerLabel').textContent='اللاعب: '+game.name;
+  $('lvlLabel').textContent=t('lvl',i+1);
+  $('playerLabel').textContent=t('player',game.name);
   $('winBox').classList.remove('show');$('controls').style.display='';
   renderDots();
   renderBoard(board,game.puz,[],false);
-  say(i===0?'ابدأ من الرقم 1 واسحب':'');
+  say(i===0?t('from1drag'):'');
   game.start=performance.now();
   clearInterval(game.tick);
   $('clock').textContent='0:00';
@@ -415,10 +459,10 @@ function win(){
   renderBoard(board,game.puz,game.path,true);
   board.classList.remove('solved-pulse');void board.offsetWidth;board.classList.add('solved-pulse');
   say('');
-  const praise=['أحسنت','ممتاز','رائع','عمل جميل','مذهل'];
-  $('winTitle').textContent=praise[game.level%praise.length]+' يا '+game.name+'!';
+  const praise=t('praise');
+  $('winTitle').textContent=t('praiseName',praise[game.level%praise.length],game.name);
   $('winTime').textContent=fmt(ms);
-  $('nextBtn').textContent=game.level===9?'شاهد النتيجة':'اللغز التالي';
+  $('nextBtn').textContent=game.level===9?t('seeResult'):t('next');
   $('controls').style.display='none';
   setTimeout(()=>$('winBox').classList.add('show'),350);
 }
@@ -427,17 +471,17 @@ $('nextBtn').onclick=()=>{if(game.level<9)startLevel(game.level+1);else showResu
 function showResults(){
   const total=game.times.reduce((a,b)=>a+b,0);
   let fastest=0;game.times.forEach((t,i)=>{if(t<game.times[fastest])fastest=i;});
-  $('endTitle').textContent='أحسنت يا '+game.name+'!';
+  $('endTitle').textContent=t('praiseName',t('praise')[0],game.name);
   $('totalTime').textContent=fmt(total);
   $('resTotal').textContent=fmt(total);
   $('resBody').innerHTML='';
-  game.times.forEach((t,i)=>{
+  game.times.forEach((ms,i)=>{
     const tr=document.createElement('tr');if(i===fastest)tr.className='fast';
     const n=LEVELS[i].n;
-    const td1=document.createElement('td');td1.textContent='اللغز '+(i+1);
-    if(i===fastest){const tg=document.createElement('span');tg.className='tag';tg.textContent='الأسرع';td1.appendChild(tg);}
+    const td1=document.createElement('td');td1.textContent=t('puzzle',i+1);
+    if(i===fastest){const tg=document.createElement('span');tg.className='tag';tg.textContent=t('fastest');td1.appendChild(tg);}
     const td2=document.createElement('td');td2.textContent=n+'×'+n;
-    const td3=document.createElement('td');td3.className='time';td3.textContent=fmt(t);
+    const td3=document.createElement('td');td3.className='time';td3.textContent=fmt(ms);
     tr.append(td1,td2,td3);$('resBody').appendChild(tr);
   });
   show('s-end');
