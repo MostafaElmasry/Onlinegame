@@ -5,7 +5,7 @@ Three family games in one installable, responsive Progressive Web App:
 | Game | Path | Description |
 |---|---|---|
 | 🔍 اكتشف الخمسة / Spot the Five | `games/spot-the-five/` | Spot-the-difference race, 4 levels, mystery gift boxes, Top 10 per level (AR/EN) |
-| 🧩 Family Buzzle | `games/family-buzzle/` | Connect-the-numbers path puzzle, 10 puzzles of rising difficulty |
+| 🧩 Family Buzzle | `games/family-buzzle/` | Connect-the-numbers path puzzle: 30 puzzles in 3 packs (Easy/Medium/Hard), stars, daily puzzle, hints, blocked squares |
 | 🧮 امتحان المسائل الحسابية | `games/math-exam/` | Money word-problem exam, 3 age levels, step-by-step review |
 
 ## Features
@@ -35,5 +35,6 @@ games/<game>/index.html Each game, self-contained
 Just push. Installed devices revalidate their offline copy each time the app is opened online, so they pick up changes automatically. Bump `VERSION` in `sw.js` only when you add or remove files in its `PRECACHE` list.
 
 ## Notes
+- Family Buzzle saves progress, stars and today's daily-puzzle times per player name on the device (`localStorage` key `familyBuzzle-v2`). All puzzles are generated from fixed seeds, so every device gets the same ones.
 - Scores/Top 10 are stored per device (`localStorage`). The shared online leaderboard in Spot the Five only works inside the Claude artifact; the PWA automatically falls back to local mode.
 - Fonts are bundled in `fonts/` (no Google Fonts request), so the app makes no third-party requests and works offline from the first visit.

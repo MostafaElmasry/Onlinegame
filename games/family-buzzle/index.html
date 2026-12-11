@@ -97,6 +97,43 @@
   tr.fast td{background:#ECFDF5}
   .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);background:#DCFCE7;border-radius:999px;padding:0 8px;margin-inline-start:6px}
   tfoot td{font-weight:800;border-bottom:none;border-top:2px solid var(--line)}
+
+  /* Level select */
+  .daily{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:14px 16px;border:none;border-radius:18px;cursor:pointer;
+    font:inherit;color:#fff;text-align:start;background:linear-gradient(135deg,#0F766E,#0B5D57);box-shadow:0 6px 18px rgba(15,118,110,.25)}
+  .daily:active{transform:scale(.99)}
+  .daily .d-ico{font-size:30px}
+  .daily .d-body{flex:1;display:flex;flex-direction:column;line-height:1.5}
+  .daily .d-body b{font-size:19px}
+  .daily .d-body small{font-size:13.5px;opacity:.9}
+  .daily .d-go{background:#fff;color:var(--primary-dark);font-weight:800;border-radius:999px;padding:6px 16px;font-size:15px;white-space:nowrap}
+  .today{margin-top:10px;padding:12px 16px}
+  .today h2{font-size:15px;color:var(--muted);margin:0 0 6px}
+  .today ol{list-style:none;margin:0;padding:0}
+  .today li{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:16px}
+  .today li b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .today li.me b{font-weight:800;color:var(--primary-dark)}
+  .today .tm{direction:ltr;font-weight:800;font-variant-numeric:tabular-nums}
+  .tabs{display:flex;gap:8px;margin:18px 0 12px}
+  .tab{flex:1;font:inherit;font-weight:700;font-size:15px;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .cell{font:inherit;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
+  .cell b{font-size:22px;line-height:1.1}
+  .cell .stars{font-size:12px;color:var(--muted);letter-spacing:1px;direction:ltr}
+  .cell.done{background:#F0FDFA;border-color:#99F6E4}
+  .cell.done .stars{color:#F59E0B}
+  .cell.locked{background:#F6EFE3;color:#B9A88C;cursor:not-allowed}
+  .cell.locked b{font-size:18px}
+  .note.center{text-align:center;background:none;color:var(--muted)}
+  .stars.big{font-size:38px;color:#F59E0B;letter-spacing:4px;direction:ltr;line-height:1.1}
+  .win .box .best{font-size:14.5px;color:var(--muted);margin:-8px 0 12px;font-weight:600}
+  .win .box .btn + .btn{margin-top:8px}
+  .btn.wide{width:100%}
+  .controls{flex-wrap:wrap}
+  .controls .btn.ghost{padding:8px 14px;font-size:15px}
+  .hud .btn.ghost{font-size:14px;padding:6px 14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -107,37 +144,55 @@
     <div class="langbar"><button class="btn ghost" id="langBtn" type="button">English</button></div>
     <div class="brand">
       <h1>Family <span>Buzzle</span></h1>
-      <p data-i="tagline">لعبة توصيل الأرقام للعائلة</p>
+      <p data-i="tagline"></p>
     </div>
 
     <form id="startForm" class="card" autocomplete="off">
-      <label for="nameInput" data-i="askName">ما اسمك؟</label>
-      <input id="nameInput" type="text" maxlength="24" placeholder="اكتب اسمك هنا">
+      <label for="nameInput" data-i="askName"></label>
+      <input id="nameInput" type="text" maxlength="24">
     </form>
 
     <div class="card">
-      <h2 data-i="howTitle">طريقة اللعب</h2>
+      <h2 data-i="howTitle"></h2>
       <div class="how">
-        <ol class="rules" id="rules">
-          <li>ابدأ من <b>الرقم 1</b> واسحب بإصبعك (أو بالفأرة) إلى المربع المجاور.</li>
-          <li>مُرّ على الأرقام <b>بالترتيب</b>: 1 ثم 2 ثم 3 … حتى آخر رقم.</li>
-          <li>يجب أن <b>تملأ كل المربعات</b>، ولا تمر على أي مربع مرتين.</li>
-          <li>تتحرك <b>يمينًا أو يسارًا أو أعلى أو أسفل</b> فقط، بدون حركة قطرية.</li>
-          <li>الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره.</li>
-          <li>إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>.</li>
-        </ol>
-        <div class="demo"><svg id="demoSvg" xmlns="http://www.w3.org/2000/svg" aria-label="مثال على الحل"></svg></div>
+        <ol class="rules" id="rules"></ol>
+        <div class="demo"><svg id="demoSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
       </div>
-      <p class="note" data-ih="note">أمامك <b>10 ألغاز</b> تزداد صعوبة. الوقت يُحسب لكل لغز، وفي النهاية ترى نتيجتك. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!</p>
-      <div class="start-row"><button id="startBtn" class="btn" type="button" disabled data-i="start">ابدأ اللعب</button></div>
+      <p class="note" data-ih="note"></p>
+      <div class="start-row"><button id="startBtn" class="btn" type="button" disabled data-i="start"></button></div>
     </div>
+  </section>
+
+  <!-- ============ Level select ============ -->
+  <section id="s-levels" class="screen">
+    <div class="hud">
+      <div>
+        <div class="lvl" id="helloLabel"></div>
+        <div class="player"><span id="starTotal"></span></div>
+      </div>
+      <button class="btn ghost" id="changeBtn" type="button" data-i="change"></button>
+    </div>
+
+    <button class="daily" id="dailyBtn" type="button">
+      <span class="d-ico" aria-hidden="true">📅</span>
+      <span class="d-body"><b data-i="dailyTitle"></b><small id="dailySub"></small></span>
+      <span class="d-go" id="dailyGo"></span>
+    </button>
+    <div class="card today" id="todayCard" hidden>
+      <h2 data-i="todayTitle"></h2>
+      <ol id="todayList"></ol>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note center" data-i="starHelp"></p>
   </section>
 
   <!-- ============ Game screen ============ -->
   <section id="s-game" class="screen">
     <div class="hud">
       <div>
-        <div class="lvl" id="lvlLabel">اللغز 1 من 10</div>
+        <div class="lvl" id="lvlLabel"></div>
         <div class="player" id="playerLabel"></div>
       </div>
       <div class="clock" id="clock">0:00</div>
@@ -145,48 +200,27 @@
     <div class="dots" id="dots"></div>
 
     <div class="board-wrap" id="boardWrap">
-      <svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="لوحة اللغز"></svg>
+      <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="win" id="winBox">
         <div class="box">
-          <h3 id="winTitle">أحسنت!</h3>
+          <div class="stars big" id="winStars"></div>
+          <h3 id="winTitle"></h3>
           <div class="t" id="winTime">0:00</div>
-          <button class="btn" id="nextBtn" type="button">اللغز التالي</button>
+          <div class="best" id="winBest"></div>
+          <button class="btn" id="nextBtn" type="button"></button>
+          <button class="btn ghost wide" id="retryBtn" type="button" data-i="retry"></button>
+          <button class="btn ghost wide" id="levelsBtn" type="button" data-i="levels"></button>
         </div>
       </div>
     </div>
 
     <div class="msg" id="msg"></div>
     <div class="controls" id="controls">
-      <button class="btn ghost" id="undoBtn" type="button" data-i="undo">تراجع</button>
-      <button class="btn ghost" id="resetBtn" type="button" data-i="reset">ابدأ اللغز من جديد</button>
+      <button class="btn ghost" id="undoBtn" type="button" data-i="undo"></button>
+      <button class="btn ghost" id="hintBtn" type="button" data-i="hint"></button>
+      <button class="btn ghost" id="resetBtn" type="button" data-i="reset"></button>
+      <button class="btn ghost" id="backBtn" type="button" data-i="levels"></button>
     </div>
-  </section>
-
-  <!-- ============ Results screen ============ -->
-  <section id="s-end" class="screen">
-    <div class="brand">
-      <h1>Family <span>Buzzle</span></h1>
-    </div>
-    <div class="card res-head">
-      <div class="trophy">
-        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M18 8h28v12c0 9-6 16-14 16s-14-7-14-16V8z" fill="#F59E0B"/>
-          <path d="M18 12H9v4c0 7 5 11 11 11M46 12h9v4c0 7-5 11-11 11" fill="none" stroke="#F59E0B" stroke-width="4"/>
-          <rect x="28" y="36" width="8" height="10" fill="#D97706"/>
-          <rect x="18" y="46" width="28" height="8" rx="3" fill="#0F766E"/>
-        </svg>
-      </div>
-      <h2 id="endTitle">أحسنت!</h2>
-      <div class="total"><span data-i="finished">أنهيت الألغاز العشرة في</span> <b id="totalTime">0:00</b></div>
-    </div>
-    <div class="card">
-      <table>
-        <thead><tr><th data-i="thPuzzle">اللغز</th><th data-i="thSize">الحجم</th><th class="time" data-i="thTime">الوقت</th></tr></thead>
-        <tbody id="resBody"></tbody>
-        <tfoot><tr><td colspan="2" data-i="total">المجموع</td><td class="time" id="resTotal"></td></tr></tfoot>
-      </table>
-    </div>
-    <div class="start-row"><button class="btn" id="againBtn" type="button" data-i="again">العب مرة أخرى</button></div>
   </section>
 
 </div>
@@ -197,18 +231,19 @@
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-function nbrs(c,n){const r=Math.floor(c/n),k=c%n,o=[];
-  if(r>0)o.push(c-n); if(r<n-1)o.push(c+n); if(k>0)o.push(c-1); if(k<n-1)o.push(c+1); return o}
+/* Orthogonal neighbours; blocked squares (holes) are never neighbours */
+function nbrs(c,n,holes){const r=Math.floor(c/n),k=c%n,o=[];
+  if(r>0)o.push(c-n); if(r<n-1)o.push(c+n); if(k>0)o.push(c-1); if(k<n-1)o.push(c+1);
+  return holes&&holes.size?o.filter(x=>!holes.has(x)):o}
 function wallKey(a,b){return a<b?a+'-'+b:b+'-'+a}
 
-/* Random Hamiltonian path through every cell (backbite moves from a snake path) */
-function genPath(n,rng){
-  const N=n*n,p=[],pos=new Array(N);
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)p.push(r*n+(r%2?n-1-c:c));
-  const reidx=()=>{for(let i=0;i<N;i++)pos[p[i]]=i};reidx();
-  for(let t=0;t<N*150;t++){
+/* Shuffle a path that visits every open cell, keeping it valid (backbite moves) */
+function backbite(p,n,holes,rng,steps){
+  const pos=new Array(n*n).fill(-1);
+  const reidx=()=>{for(let i=0;i<p.length;i++)pos[p[i]]=i};reidx();
+  for(let t=0;t<steps;t++){
     if(rng()<0.5){p.reverse();reidx();}
-    const nb=nbrs(p[0],n),v=nb[Math.floor(rng()*nb.length)],i=pos[v];
+    const nb=nbrs(p[0],n,holes),v=nb[Math.floor(rng()*nb.length)],i=pos[v];
     if(i<=1)continue;
     for(let a=0,b=i-1;a<b;a++,b--){const x=p[a];p[a]=p[b];p[b]=x}
     for(let a=0;a<i;a++)pos[p[a]]=a;
@@ -216,23 +251,24 @@ function genPath(n,rng){
   return p;
 }
 
-/* 10 levels: grid size, how many numbers, how many walls */
-const LEVELS=[
-  {n:4,k:5,walls:0,seed:1101},
-  {n:4,k:4,walls:1,seed:2202},
-  {n:5,k:6,walls:0,seed:3303},
-  {n:5,k:5,walls:2,seed:4404},
-  {n:6,k:8,walls:0,seed:5505},
-  {n:6,k:7,walls:3,seed:6606},
-  {n:6,k:6,walls:4,seed:7707},
-  {n:7,k:9,walls:3,seed:8808},
-  {n:7,k:8,walls:5,seed:9909},
-  {n:7,k:7,walls:6,seed:10110}
-];
+/* Random path through every open cell. Blocked squares are made by cutting cells off the
+ * ends of the path and reshuffling, so a solution is always guaranteed to exist. */
+function genPath(n,rng,holeCount){
+  const N=n*n,p=[],holes=new Set();
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)p.push(r*n+(r%2?n-1-c:c));
+  backbite(p,n,holes,rng,N*150);
+  while(holes.size<holeCount){
+    const take=Math.min(holeCount-holes.size,rng()<0.6?1:2);
+    for(let i=0;i<take;i++)holes.add(rng()<0.5?p.shift():p.pop());
+    backbite(p,n,holes,rng,N*60);
+  }
+  return {sol:p,holes};
+}
 
+/* cfg: {n: grid size, k: how many numbers, walls, holes: blocked squares, seed} */
 function makePuzzle(cfg){
-  const rng=mulberry32(cfg.seed),n=cfg.n,N=n*n,k=cfg.k;
-  const sol=genPath(n,rng),pos=[];sol.forEach((c,i)=>pos[c]=i);
+  const rng=mulberry32(cfg.seed),n=cfg.n,k=cfg.k;
+  const {sol,holes}=genPath(n,rng,cfg.holes||0),N=sol.length,pos=[];sol.forEach((c,i)=>pos[c]=i);
   // Number positions along the solution: first cell, last cell, and spread-out checkpoints
   const idx=[0],gap=(N-1)/(k-1),jit=Math.floor(gap/3);
   for(let j=1;j<k-1;j++){
@@ -244,10 +280,11 @@ function makePuzzle(cfg){
   const numAt={};idx.forEach((i,j)=>numAt[sol[i]]=j+1);
   // Walls only between neighbours that are NOT consecutive on the solution path
   const cand=[];
-  for(let c=0;c<N;c++)for(const d of nbrs(c,n))if(c<d&&Math.abs(pos[c]-pos[d])!==1)cand.push([c,d]);
+  for(const c of sol)for(const d of nbrs(c,n,holes))if(c<d&&Math.abs(pos[c]-pos[d])!==1)cand.push([c,d]);
+  cand.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   for(let i=cand.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
   const walls=new Set(cand.slice(0,cfg.walls).map(([a,b])=>wallKey(a,b)));
-  return {n,N,numAt,maxNum:k,walls,sol};
+  return {n,N,numAt,maxNum:k,walls,holes,sol};
 }
 
 /* Full rule check of a finished path */
@@ -256,30 +293,64 @@ function validate(p,path){
   if(p.numAt[path[0]]!==1||p.numAt[path[p.N-1]]!==p.maxNum)return false;
   let expect=1;
   for(let i=0;i<path.length;i++){
-    if(i>0){if(!nbrs(path[i-1],p.n).includes(path[i]))return false;
+    if(p.holes.has(path[i]))return false;
+    if(i>0){if(!nbrs(path[i-1],p.n,p.holes).includes(path[i]))return false;
             if(p.walls.has(wallKey(path[i-1],path[i])))return false;}
     const num=p.numAt[path[i]];
     if(num){if(num!==expect)return false;expect++;}
   }
   return expect===p.maxNum+1;
 }
+
+/* ---------- Levels: 3 packs × 10 puzzles ---------- */
+const PACKS=[
+ {key:'easy',levels:[
+  {n:4,k:5,walls:0,holes:0},{n:4,k:4,walls:1,holes:0},{n:4,k:4,walls:1,holes:1},{n:4,k:4,walls:2,holes:0},
+  {n:5,k:6,walls:0,holes:0},{n:5,k:6,walls:1,holes:1},{n:5,k:5,walls:2,holes:0},{n:5,k:5,walls:2,holes:1},
+  {n:5,k:5,walls:3,holes:2},{n:5,k:4,walls:3,holes:1}]},
+ {key:'medium',levels:[
+  {n:6,k:8,walls:0,holes:0},{n:6,k:7,walls:2,holes:1},{n:6,k:7,walls:3,holes:0},{n:6,k:6,walls:3,holes:2},
+  {n:6,k:6,walls:4,holes:3},{n:7,k:9,walls:2,holes:0},{n:7,k:8,walls:3,holes:2},{n:7,k:8,walls:5,holes:1},
+  {n:7,k:7,walls:5,holes:3},{n:7,k:7,walls:6,holes:4}]},
+ {key:'hard',levels:[
+  {n:8,k:11,walls:3,holes:0},{n:8,k:10,walls:4,holes:2},{n:8,k:10,walls:6,holes:3},{n:8,k:9,walls:6,holes:4},
+  {n:8,k:8,walls:8,holes:5},{n:9,k:13,walls:4,holes:0},{n:9,k:12,walls:6,holes:3},{n:9,k:11,walls:8,holes:4},
+  {n:9,k:10,walls:9,holes:5},{n:9,k:9,walls:10,holes:6}]}
+];
+PACKS.forEach((P,pi)=>P.levels.forEach((L,li)=>{L.seed=(pi+1)*100000+(li+1)*1117;L.id=P.key+'-'+(li+1);}));
+
+/* Daily puzzle: one puzzle per calendar day, the same on every device */
+function dailyCfg(dateKey){
+  const seed=Number(dateKey.replace(/-/g,'')),rng=mulberry32(seed*7+13);
+  const n=6+Math.floor(rng()*2),k=n+Math.floor(rng()*3),walls=2+Math.floor(rng()*4),holes=Math.floor(rng()*4);
+  return {n,k,walls,holes,seed,id:'daily-'+dateKey};
+}
+
+/* Star thresholds in ms: bigger boards and more obstacles get more time */
+function starTimes(p){const base=p.N*1000+p.walls.size*1500+p.holes.size*1000;return [base*1.3,base*2.6];}
+function starsFor(p,ms){const [a,b]=starTimes(p);return ms<=a?3:ms<=b?2:1;}
 //CORE-END
 
-const PUZZLES=LEVELS.map(makePuzzle);
-const COLORS={path:'#F97316',ok:'#16A34A',tint:'#FFE4CC',okTint:'#DCFCE7',frame:'#EADFCF',num:'#1E293B',wall:'#111827'};
+const COLORS={path:'#F97316',ok:'#16A34A',tint:'#FFE4CC',okTint:'#DCFCE7',frame:'#EADFCF',num:'#1E293B',wall:'#111827',hole:'#D9CBB4',hint:'#0F766E'};
 
 /* ---------- Drawing ---------- */
-function renderBoard(svg,puz,path,solved){
+function renderBoard(svg,puz,path,solved,hintFrom){
   const n=puz.n,inPath=new Set(path),col=solved?COLORS.ok:COLORS.path,tint=solved?COLORS.okTint:COLORS.tint;
   const cx=c=>(c%n)+0.5, cy=c=>Math.floor(c/n)+0.5;
   let s=`<rect x="0" y="0" width="${n}" height="${n}" rx="0.22" fill="${COLORS.frame}"/>`;
-  for(let c=0;c<puz.N;c++){
-    s+=`<rect x="${c%n+0.045}" y="${Math.floor(c/n)+0.045}" width="0.91" height="0.91" rx="0.13" fill="${inPath.has(c)?tint:'#fff'}"/>`;
+  for(let c=0;c<n*n;c++){
+    const x=c%n,y=Math.floor(c/n);
+    if(puz.holes.has(c)){
+      s+=`<rect x="${x+0.045}" y="${y+0.045}" width="0.91" height="0.91" rx="0.13" fill="${COLORS.hole}"/>`+
+         `<path d="M${x+0.3} ${y+0.3}l0.4 0.4M${x+0.7} ${y+0.3}l-0.4 0.4" stroke="#B9A88C" stroke-width="0.07" stroke-linecap="round"/>`;
+    }else s+=`<rect x="${x+0.045}" y="${y+0.045}" width="0.91" height="0.91" rx="0.13" fill="${inPath.has(c)?tint:'#fff'}"/>`;
   }
   if(path.length>=2){
     s+=`<polyline points="${path.map(c=>cx(c)+','+cy(c)).join(' ')}" fill="none" stroke="${col}" stroke-width="0.36" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(hintFrom!=null&&hintFrom<path.length-1)
+      s+=`<polyline points="${path.slice(hintFrom).map(c=>cx(c)+','+cy(c)).join(' ')}" fill="none" stroke="${COLORS.hint}" stroke-width="0.36" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
-  if(path.length>=1){const h=path[path.length-1];s+=`<circle cx="${cx(h)}" cy="${cy(h)}" r="0.2" fill="${col}"/>`;}
+  if(path.length>=1){const h=path[path.length-1];s+=`<circle cx="${cx(h)}" cy="${cy(h)}" r="0.2" fill="${hintFrom!=null?COLORS.hint:col}"/>`;}
   puz.walls.forEach(k=>{
     const [a,b]=k.split('-').map(Number);
     if(b-a===1){const x=(b%n),y=Math.floor(a/n);s+=`<line x1="${x}" y1="${y+0.06}" x2="${x}" y2="${y+0.94}" stroke="${COLORS.wall}" stroke-width="0.13" stroke-linecap="round"/>`;}
@@ -288,15 +359,15 @@ function renderBoard(svg,puz,path,solved){
   for(const c in puz.numAt){
     const v=puz.numAt[c];
     s+=`<circle cx="${cx(+c)}" cy="${cy(+c)}" r="0.3" fill="${COLORS.num}"/>`+
-       `<text x="${cx(+c)}" y="${cy(+c)+0.015}" font-size="0.34" font-weight="800" font-family="Cairo, sans-serif" fill="#fff" text-anchor="middle" dominant-baseline="central">${v}</text>`;
+       `<text x="${cx(+c)}" y="${cy(+c)+0.015}" font-size="${v>9?0.3:0.34}" font-weight="800" font-family="Cairo, sans-serif" fill="#fff" text-anchor="middle" dominant-baseline="central">${v}</text>`;
   }
   svg.setAttribute('viewBox',`-0.06 -0.06 ${n+0.12} ${n+0.12}`);
   svg.innerHTML=s;
 }
 
 /* ---------- Intro demo animation ---------- */
-const demoPuz={n:3,N:9,numAt:{0:1,5:2,8:3},maxNum:3,walls:new Set(['1-4'])};
-const demoPath=[0,1,2,5,4,3,6,7,8];
+const demoPuz={n:3,N:8,numAt:{0:1,5:2,7:3},maxNum:3,walls:new Set(['1-4']),holes:new Set([8])};
+const demoPath=[0,1,2,5,4,3,6,7];
 let demoStep=0,demoTimer=null;
 function demoTick(){
   const svg=document.getElementById('demoSvg');
@@ -306,60 +377,91 @@ function demoTick(){
 function startDemo(){stopDemo();demoStep=0;demoTick();demoTimer=setInterval(demoTick,550);}
 function stopDemo(){if(demoTimer)clearInterval(demoTimer);demoTimer=null;}
 
-
 /* ---------- Language (shared with the launcher via localStorage 'fg-lang') ---------- */
 const T={
  ar:{lang:'English',tagline:'لعبة توصيل الأرقام للعائلة',askName:'ما اسمك؟',namePh:'اكتب اسمك هنا',howTitle:'طريقة اللعب',
   rules:['ابدأ من <b>الرقم 1</b> واسحب بإصبعك (أو بالفأرة) إلى المربع المجاور.','مُرّ على الأرقام <b>بالترتيب</b>: 1 ثم 2 ثم 3 … حتى آخر رقم.',
    'يجب أن <b>تملأ كل المربعات</b>، ولا تمر على أي مربع مرتين.','تتحرك <b>يمينًا أو يسارًا أو أعلى أو أسفل</b> فقط، بدون حركة قطرية.',
-   'الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره.','إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>.'],
-  note:'أمامك <b>10 ألغاز</b> تزداد صعوبة. الوقت يُحسب لكل لغز، وفي النهاية ترى نتيجتك. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!',
-  start:'ابدأ اللعب',undo:'تراجع',reset:'ابدأ اللغز من جديد',finished:'أنهيت الألغاز العشرة في',thPuzzle:'اللغز',thSize:'الحجم',thTime:'الوقت',
-  total:'المجموع',again:'العب مرة أخرى',demoAria:'مثال على الحل',boardAria:'لوحة اللغز',
-  lvl:i=>'اللغز '+i+' من 10',player:n=>'اللاعب: '+n,puzzle:i=>'اللغز '+i,fastest:'الأسرع',
+   'الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره، والمربع الذي عليه ✕ <b>مغلق</b> لا تدخله.','إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>. وإذا احترت اضغط <b>تلميح</b>.'],
+  note:'أمامك <b>30 لغزًا</b> في ثلاث مجموعات، و<b>لغز يومي</b> جديد كل يوم. كلما كنت أسرع حصلت على نجوم أكثر ⭐. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!',
+  start:'ابدأ اللعب',undo:'تراجع',reset:'من جديد',hint:'💡 تلميح',levels:'الألغاز',retry:'أعد المحاولة',change:'تغيير اللاعب',
+  demoAria:'مثال على الحل',boardAria:'لوحة اللغز',hello:n=>'أهلاً '+n+'!',starTotal:(a,b)=>'⭐ '+a+' من '+b,
+  packs:{easy:'سهل',medium:'متوسط',hard:'صعب'},dailyTitle:'لغز اليوم',dailyNew:'لغز جديد لكل العائلة — من الأسرع؟',dailyDone:ms=>'وقتك اليوم: '+ms,
+  play:'العب',again:'مرة أخرى',todayTitle:'ترتيب اليوم على هذا الجهاز',starHelp:'أنهِ اللغز لتفتح اللغز التالي. الأسرع يحصل على 3 نجوم.',
+  lvl:(p,i)=>p+' · اللغز '+i+' من 10',dailyLvl:'لغز اليوم',player:n=>'اللاعب: '+n,locked:'أنهِ اللغز السابق أولاً',
   wall:'لا يمكنك عبور الجدار',order:n=>'يجب أن تمر على الرقم '+n+' أولاً',end:'وصلت إلى آخر رقم وبقيت مربعات فارغة، ارجع للخلف',
   from1:'ابدأ من الرقم 1',from1drag:'ابدأ من الرقم 1 واسحب',praise:['أحسنت','ممتاز','رائع','عمل جميل','مذهل'],
-  praiseName:(w,n)=>w+' يا '+n+'!',seeResult:'شاهد النتيجة',next:'اللغز التالي'},
+  praiseName:(w,n)=>w+' يا '+n+'!',next:'اللغز التالي',newBest:'🎉 رقم قياسي جديد!',best:ms=>'أفضل وقت لك: '+ms,
+  hintMsg:'تلميح: الخط الأخضر الداكن هو الطريق الصحيح (+10 ثوانٍ)',hintBack:'رجعنا إلى آخر خطوة صحيحة وأضفنا الطريق (+10 ثوانٍ)',
+  packDone:'🏆 أنهيت هذه المجموعة!'},
  en:{lang:'العربية',tagline:'A connect-the-numbers game for the family',askName:'What is your name?',namePh:'Type your name here',howTitle:'How to play',
   rules:['Start at <b>number 1</b> and drag with your finger (or mouse) to the next square.','Pass through the numbers <b>in order</b>: 1, then 2, then 3 … up to the last number.',
    'You must <b>fill every square</b>, and never cross a square twice.','Move <b>right, left, up or down</b> only — no diagonal moves.',
-   'A thick black line is a <b>wall</b> you cannot cross.','If you make a mistake, drag back along your line or press <b>Undo</b>.'],
-  note:'There are <b>10 puzzles</b> that get harder. Each puzzle is timed, and you see your result at the end. Everyone in the family plays the same puzzles, so compare your times!',
-  start:'Start playing',undo:'Undo',reset:'Restart puzzle',finished:'You finished all ten puzzles in',thPuzzle:'Puzzle',thSize:'Size',thTime:'Time',
-  total:'Total',again:'Play again',demoAria:'Example solution',boardAria:'Puzzle board',
-  lvl:i=>'Puzzle '+i+' of 10',player:n=>'Player: '+n,puzzle:i=>'Puzzle '+i,fastest:'Fastest',
+   'A thick black line is a <b>wall</b> you cannot cross, and a square marked ✕ is <b>blocked</b>.','If you make a mistake, drag back along your line or press <b>Undo</b>. If you are stuck, press <b>Hint</b>.'],
+  note:'There are <b>30 puzzles</b> in three packs, plus a new <b>daily puzzle</b> every day. The faster you are, the more stars you earn ⭐. Everyone in the family plays the same puzzles, so compare your times!',
+  start:'Start playing',undo:'Undo',reset:'Restart',hint:'💡 Hint',levels:'Puzzles',retry:'Try again',change:'Change player',
+  demoAria:'Example solution',boardAria:'Puzzle board',hello:n=>'Hi '+n+'!',starTotal:(a,b)=>'⭐ '+a+' of '+b,
+  packs:{easy:'Easy',medium:'Medium',hard:'Hard'},dailyTitle:'Daily puzzle',dailyNew:'A new puzzle for the whole family — who is fastest?',dailyDone:ms=>'Your time today: '+ms,
+  play:'Play',again:'Again',todayTitle:"Today's ranking on this device",starHelp:'Finish a puzzle to unlock the next one. The fastest times earn 3 stars.',
+  lvl:(p,i)=>p+' · Puzzle '+i+' of 10',dailyLvl:'Daily puzzle',player:n=>'Player: '+n,locked:'Finish the previous puzzle first',
   wall:'You cannot cross the wall',order:n=>'You must pass through number '+n+' first',end:'You reached the last number with empty squares left — go back',
   from1:'Start at number 1',from1drag:'Start at number 1 and drag',praise:['Well done','Excellent','Great','Nice work','Amazing'],
-  praiseName:(w,n)=>w+', '+n+'!',seeResult:'See your result',next:'Next puzzle'}
+  praiseName:(w,n)=>w+', '+n+'!',next:'Next puzzle',newBest:'🎉 New best time!',best:ms=>'Your best time: '+ms,
+  hintMsg:'Hint: the dark green line is the right way (+10 seconds)',hintBack:'Went back to your last correct step and added the way forward (+10 seconds)',
+  packDone:'🏆 You finished this pack!'}
 };
 let lang=(()=>{try{return localStorage.getItem('fg-lang')==='en'?'en':'ar'}catch(e){return 'ar'}})();
 const t=(k,...a)=>{const v=T[lang][k];return typeof v==='function'?v(...a):v;};
+const $=id=>document.getElementById(id);
 function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i);});
   document.querySelectorAll('[data-ih]').forEach(el=>{el.innerHTML=t(el.dataset.ih);});
-  document.getElementById('rules').innerHTML=t('rules').map(r=>'<li>'+r+'</li>').join('');
-  document.getElementById('nameInput').placeholder=t('namePh');
-  document.getElementById('demoSvg').setAttribute('aria-label',t('demoAria'));
-  document.getElementById('board').setAttribute('aria-label',t('boardAria'));
-  document.getElementById('langBtn').textContent=t('lang');
+  $('rules').innerHTML=t('rules').map(r=>'<li>'+r+'</li>').join('');
+  $('nameInput').placeholder=t('namePh');
+  $('demoSvg').setAttribute('aria-label',t('demoAria'));
+  $('board').setAttribute('aria-label',t('boardAria'));
+  $('langBtn').textContent=t('lang');
 }
-document.getElementById('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('fg-lang',lang)}catch(e){}applyLang();};
+$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('fg-lang',lang)}catch(e){}applyLang();};
 applyLang();
 
-/* ---------- Game state ---------- */
-const $=id=>document.getElementById(id);
-const game={name:'',level:0,times:[],puz:null,path:[],start:0,tick:null,solved:false,dragging:false};
-const board=$('board');
+/* ---------- Saved progress (per player name, on this device) ---------- */
+const SAVE_KEY='familyBuzzle-v2';
+const store=(()=>{let mem=null;return{
+  read(){if(mem)return mem;try{mem=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
+    if(!mem||typeof mem!=='object')mem={};mem.players=mem.players||{};mem.daily=mem.daily||{};return mem;},
+  write(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(mem))}catch(e){}}};})();
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function playerData(){const s=store.read(),k=game.name.toLowerCase();return s.players[k]||(s.players[k]={});}
+function dailyTimes(){const s=store.read(),k=todayKey();
+  for(const d in s.daily)if(d!==k)delete s.daily[d];           // keep today only
+  return s.daily[k]||(s.daily[k]={});}
+/* Save a result; returns {stars, isBest, best} */
+function saveResult(cfg,puz,ms){
+  const stars=starsFor(puz,ms);let isBest=false,best=ms;
+  if(game.daily){const d=dailyTimes(),old=d[game.name];isBest=old==null||ms<old;best=isBest?ms:old;d[game.name]=best;}
+  else{const p=playerData(),old=p[cfg.id];isBest=!old||ms<old.ms;best=isBest?ms:old.ms;
+    p[cfg.id]={ms:best,stars:Math.max(stars,old?old.stars:0)};}
+  store.write();return {stars,isBest,best};
+}
 
-function fmt(ms){const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return m+':'+String(s).padStart(2,'0');}
+/* ---------- Game state ---------- */
+const game={name:'',pack:0,level:0,daily:false,cfg:null,puz:null,path:[],start:0,penalty:0,tick:null,solved:false,dragging:false,hintFrom:null};
+const board=$('board');
+const puzCache={};
+function getPuzzle(cfg){return puzCache[cfg.id]||(puzCache[cfg.id]=makePuzzle(cfg));}
+
+function fmt(ms){const tt=Math.floor(ms/1000),m=Math.floor(tt/60),s=tt%60;return m+':'+String(s).padStart(2,'0');}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0);}
 function say(text,warn){const m=$('msg');m.textContent=text||'';m.classList.toggle('warn',!!warn);}
+function starStr(n){return '★'.repeat(n)+'☆'.repeat(3-n);}
+function elapsed(){return performance.now()-game.start+game.penalty;}
 
 function nextExpected(){let c=0;for(const x of game.path)if(game.puz.numAt[x])c++;return c+1;}
 function canStep(from,to){
   const p=game.puz;
-  if(to<0||to>=p.N||!nbrs(from,p.n).includes(to)||game.path.includes(to))return 'x';
+  if(to<0||to>=p.n*p.n||!nbrs(from,p.n,p.holes).includes(to)||game.path.includes(to))return 'x';
   if(p.walls.has(wallKey(from,to)))return 'wall';
   if(p.numAt[from]===p.maxNum)return 'end';
   const num=p.numAt[to];
@@ -373,14 +475,14 @@ function explain(r){
 }
 
 /* Walk the path one cell at a time toward the cell under the finger */
-function moveToward(t){
+function moveToward(target){
   const n=game.puz.n;
   for(let g=0;g<2*n;g++){
     const last=game.path[game.path.length-1];
-    if(t===last)return;
-    const idx=game.path.indexOf(t);
+    if(target===last)return;
+    const idx=game.path.indexOf(target);
     if(idx>=0){game.path.length=idx+1;say('');return;}
-    const dr=Math.floor(t/n)-Math.floor(last/n),dc=(t%n)-(last%n),opts=[];
+    const dr=Math.floor(target/n)-Math.floor(last/n),dc=(target%n)-(last%n),opts=[];
     const vert=dr?last+Math.sign(dr)*n:null,hor=dc?last+Math.sign(dc):null;
     if(Math.abs(dr)>=Math.abs(dc)){if(vert!==null)opts.push(vert);if(hor!==null)opts.push(hor);}
     else{if(hor!==null)opts.push(hor);if(vert!==null)opts.push(vert);}
@@ -395,7 +497,8 @@ function cellFromEvent(e){
   const r=board.getBoundingClientRect(),n=game.puz.n,size=n+0.12;
   const x=(e.clientX-r.left)/r.width*size-0.06,y=(e.clientY-r.top)/r.height*size-0.06;
   if(x<0||y<0||x>=n||y>=n)return -1;
-  return Math.floor(y)*n+Math.floor(x);
+  const c=Math.floor(y)*n+Math.floor(x);
+  return game.puz.holes.has(c)?-1:c;
 }
 
 board.addEventListener('pointerdown',e=>{
@@ -410,7 +513,7 @@ board.addEventListener('pointerdown',e=>{
   }else{
     const idx=game.path.indexOf(c);
     if(idx>=0){game.path.length=idx+1;game.dragging=true;say('');}
-    else if(nbrs(game.path[game.path.length-1],p.n).includes(c)){game.dragging=true;moveToward(c);}
+    else if(nbrs(game.path[game.path.length-1],p.n,p.holes).includes(c)){game.dragging=true;moveToward(c);}
     else return;
   }
   update();
@@ -426,81 +529,134 @@ board.addEventListener('pointermove',e=>{
 
 $('undoBtn').onclick=()=>{if(game.solved)return;game.path.pop();say('');update();};
 $('resetBtn').onclick=()=>{if(game.solved)return;game.path=[];say(t('from1drag'));update();};
+$('backBtn').onclick=()=>{clearInterval(game.tick);openLevels();};
+
+/* Hint: keep the part of your line that matches the solution, then show the next 3 steps. Costs 10 seconds. */
+$('hintBtn').onclick=()=>{
+  if(game.solved)return;
+  const sol=game.puz.sol;let m=0;
+  while(m<game.path.length&&game.path[m]===sol[m])m++;
+  const wentBack=m<game.path.length;
+  const upto=Math.min(sol.length-1,m+3);          // never auto-finish the puzzle
+  if(upto<=m&&!wentBack)return;
+  game.path=sol.slice(0,Math.max(upto,1));
+  game.hintFrom=Math.max(0,m-1);
+  game.penalty+=10000;
+  say(t(wentBack?'hintBack':'hintMsg'));
+  renderBoard(board,game.puz,game.path,false,game.hintFrom);
+};
 
 function update(){
+  game.hintFrom=null;
   renderBoard(board,game.puz,game.path,false);
   if(validate(game.puz,game.path))win();
 }
 
+/* ---------- Level select ---------- */
+function isOpen(pi,li){return li===0||!!playerData()[PACKS[pi].levels[li-1].id];}
+function openLevels(){
+  const pd=playerData();let got=0;
+  PACKS.forEach(P=>P.levels.forEach(L=>{if(pd[L.id])got+=pd[L.id].stars;}));
+  $('helloLabel').textContent=t('hello',game.name);
+  $('starTotal').textContent=t('starTotal',got,90);
+  // daily card
+  const d=dailyTimes(),mine=d[game.name];
+  $('dailySub').textContent=mine!=null?t('dailyDone',fmt(mine)):t('dailyNew');
+  $('dailyGo').textContent=mine!=null?t('again'):t('play');
+  const rows=Object.keys(d).map(n=>[n,d[n]]).sort((a,b)=>a[1]-b[1]);
+  $('todayCard').hidden=rows.length===0;
+  $('todayList').textContent='';
+  rows.forEach(([n,ms],i)=>{const li=document.createElement('li');if(n===game.name)li.className='me';
+    const a=document.createElement('span');a.textContent=['🥇','🥈','🥉'][i]||(i+1)+'.';
+    const b=document.createElement('b');b.textContent=n;const c=document.createElement('span');c.className='tm';c.textContent=fmt(ms);
+    li.append(a,b,c);$('todayList').appendChild(li);});
+  // tabs
+  $('tabs').textContent='';
+  PACKS.forEach((P,pi)=>{const b=document.createElement('button');b.type='button';b.className='tab'+(pi===game.pack?' on':'');
+    const done=P.levels.filter(L=>pd[L.id]).length;
+    b.textContent=t('packs')[P.key]+' '+done+'/10';b.onclick=()=>{game.pack=pi;openLevels();};$('tabs').appendChild(b);});
+  // grid
+  $('grid').textContent='';
+  PACKS[game.pack].levels.forEach((L,li)=>{
+    const rec=pd[L.id],open=isOpen(game.pack,li);
+    const b=document.createElement('button');b.type='button';b.className='cell'+(rec?' done':'')+(open?'':' locked');
+    const num=document.createElement('b');num.textContent=open?li+1:'🔒';
+    const st=document.createElement('span');st.className='stars';st.textContent=rec?starStr(rec.stars):L.n+'×'+L.n;
+    b.append(num,st);
+    if(!open){b.setAttribute('aria-disabled','true');b.title=t('locked');}
+    b.onclick=()=>{if(open)startLevel(game.pack,li);};
+    $('grid').appendChild(b);
+  });
+  show('s-levels');
+}
+$('dailyBtn').onclick=()=>startDaily();
+$('changeBtn').onclick=()=>{show('s-start');startDemo();syncBtn();};
+
 /* ---------- Level flow ---------- */
 function renderDots(){
-  let s='';for(let i=0;i<10;i++)s+=`<i class="${i<game.level?'done':i===game.level?'cur':''}"></i>`;
+  if(game.daily){$('dots').innerHTML='';return;}
+  const pd=playerData();let s='';
+  PACKS[game.pack].levels.forEach((L,i)=>{s+=`<i class="${i===game.level?'cur':pd[L.id]?'done':''}"></i>`;});
   $('dots').innerHTML=s;
 }
-function startLevel(i){
-  game.level=i;game.puz=PUZZLES[i];game.path=[];game.solved=false;game.dragging=false;
-  $('lvlLabel').textContent=t('lvl',i+1);
+function begin(cfg){
+  game.cfg=cfg;game.puz=getPuzzle(cfg);game.path=[];game.solved=false;game.dragging=false;game.penalty=0;game.hintFrom=null;
+  $('lvlLabel').textContent=game.daily?t('dailyLvl'):t('lvl',t('packs')[PACKS[game.pack].key],game.level+1);
   $('playerLabel').textContent=t('player',game.name);
   $('winBox').classList.remove('show');$('controls').style.display='';
   renderDots();
   renderBoard(board,game.puz,[],false);
-  say(i===0?t('from1drag'):'');
+  say(t('from1drag'));
   game.start=performance.now();
   clearInterval(game.tick);
   $('clock').textContent='0:00';
-  game.tick=setInterval(()=>{$('clock').textContent=fmt(performance.now()-game.start);},200);
+  game.tick=setInterval(()=>{$('clock').textContent=fmt(elapsed());},200);
+  show('s-game');
 }
+function startLevel(pi,li){game.daily=false;game.pack=pi;game.level=li;begin(PACKS[pi].levels[li]);}
+function startDaily(){game.daily=true;begin(dailyCfg(todayKey()));}
+
 function win(){
   game.solved=true;game.dragging=false;
-  const ms=performance.now()-game.start;
+  const ms=elapsed();
   clearInterval(game.tick);
-  game.times[game.level]=ms;
   $('clock').textContent=fmt(ms);
+  const res=saveResult(game.cfg,game.puz,ms);
   renderBoard(board,game.puz,game.path,true);
   board.classList.remove('solved-pulse');void board.offsetWidth;board.classList.add('solved-pulse');
   say('');
   const praise=t('praise');
-  $('winTitle').textContent=t('praiseName',praise[game.level%praise.length],game.name);
+  $('winStars').textContent=starStr(res.stars);
+  $('winTitle').textContent=t('praiseName',praise[(res.stars+game.level)%praise.length],game.name);
   $('winTime').textContent=fmt(ms);
-  $('nextBtn').textContent=game.level===9?t('seeResult'):t('next');
+  const last=!game.daily&&game.level===9;
+  $('winBest').textContent=res.isBest?t('newBest'):t('best',fmt(res.best));
+  if(last)$('winBest').textContent+=' '+t('packDone');
+  $('nextBtn').style.display=(game.daily||last)?'none':'';
+  $('nextBtn').textContent=t('next');
   $('controls').style.display='none';
-  setTimeout(()=>$('winBox').classList.add('show'),350);
+  renderDots();
+  setTimeout(()=>{$('winBox').classList.add('show');$('winBox').scrollIntoView({block:'nearest',behavior:'smooth'});},350);
 }
-$('nextBtn').onclick=()=>{if(game.level<9)startLevel(game.level+1);else showResults();};
-
-function showResults(){
-  const total=game.times.reduce((a,b)=>a+b,0);
-  let fastest=0;game.times.forEach((t,i)=>{if(t<game.times[fastest])fastest=i;});
-  $('endTitle').textContent=t('praiseName',t('praise')[0],game.name);
-  $('totalTime').textContent=fmt(total);
-  $('resTotal').textContent=fmt(total);
-  $('resBody').innerHTML='';
-  game.times.forEach((ms,i)=>{
-    const tr=document.createElement('tr');if(i===fastest)tr.className='fast';
-    const n=LEVELS[i].n;
-    const td1=document.createElement('td');td1.textContent=t('puzzle',i+1);
-    if(i===fastest){const tg=document.createElement('span');tg.className='tag';tg.textContent=t('fastest');td1.appendChild(tg);}
-    const td2=document.createElement('td');td2.textContent=n+'×'+n;
-    const td3=document.createElement('td');td3.className='time';td3.textContent=fmt(ms);
-    tr.append(td1,td2,td3);$('resBody').appendChild(tr);
-  });
-  show('s-end');
-}
+$('nextBtn').onclick=()=>startLevel(game.pack,game.level+1);
+$('retryBtn').onclick=()=>{game.daily?startDaily():startLevel(game.pack,game.level);};
+$('levelsBtn').onclick=()=>openLevels();
 
 /* ---------- Start screen ---------- */
 const nameInput=$('nameInput'),startBtn=$('startBtn');
 try{const saved=localStorage.getItem('familyBuzzleName');if(saved)nameInput.value=saved;}catch(_){}
 const syncBtn=()=>{startBtn.disabled=!nameInput.value.trim();};
 nameInput.addEventListener('input',syncBtn);syncBtn();
-function begin(){
+function enter(){
   const name=nameInput.value.trim();if(!name){nameInput.focus();return;}
-  game.name=name;game.times=[];
+  game.name=name;
   try{localStorage.setItem('familyBuzzleName',name);}catch(_){}
-  stopDemo();show('s-game');startLevel(0);
+  // open the first pack that still has unfinished puzzles
+  const pd=playerData();let pi=PACKS.findIndex(P=>P.levels.some(L=>!pd[L.id]));game.pack=pi<0?0:pi;
+  stopDemo();openLevels();
 }
-startBtn.onclick=begin;
-$('startForm').addEventListener('submit',e=>{e.preventDefault();begin();});
-$('againBtn').onclick=()=>{show('s-start');startDemo();syncBtn();};
+startBtn.onclick=enter;
+$('startForm').addEventListener('submit',e=>{e.preventDefault();enter();});
 startDemo();
 </script>
 <script src="../../js/pwa.js"></script>
