@@ -13,8 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ألعاب العائلة">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root{--bg:#FFF8EE;--ink:#1F2937;--muted:#6B7280;--line:#EADFCF;--teal:#0F766E;--purple:#8A5CF6;--orange:#F97316}
   *{box-sizing:border-box}
@@ -94,8 +93,8 @@
       <div class="art" aria-hidden="true">🧩</div>
       <div class="body">
         <h3 class="ltr">Family Buzzle</h3>
-        <p data-i18n="g2d">وصّل الأرقام بالترتيب واملأ كل المربعات بدون المرور على مربع مرتين. 10 ألغاز تزداد صعوبة، وقارن وقتك مع العائلة.</p>
-        <div class="tags"><span class="tag" data-i18n="t2a">ألغاز منطقية</span><span class="tag" data-i18n="t2b">10 ألغاز</span></div>
+        <p data-i18n="g2d">وصّل الأرقام بالترتيب واملأ كل المربعات بدون المرور على مربع مرتين. 40 لغزًا في أربع مجموعات مع بوابات وأسهم، نجوم، ولغز يومي جديد للعائلة.</p>
+        <div class="tags"><span class="tag" data-i18n="t2a">ألغاز منطقية</span><span class="tag" data-i18n="t2b">40 لغزًا + لغز يومي</span></div>
         <span class="btn primary play">▶ <span data-i18n="play">العب الآن</span></span>
       </div>
     </a>
@@ -133,16 +132,16 @@ const T={
  ar:{title:'ألعاب العائلة',subtitle:'العب، تعلّم، وتنافس مع العائلة',install:'ثبّت التطبيق',heroT:'اختر لعبتك 🎮',
   heroP:'ثلاث ألعاب في تطبيق واحد — تعمل على الجوال والتابلت والكمبيوتر، وحتى بدون إنترنت بعد أول فتح.',
   g1:'اكتشف الخمسة',g1d:'ابحث عن 5 اختلافات بين الصورتين بأسرع وقت. 4 مستويات، صناديق هدايا مفاجئة، وأفضل 10 لاعبين لكل مستوى.',
-  t1a:'فروقات',t1b:'عربي / English',g2d:'وصّل الأرقام بالترتيب واملأ كل المربعات بدون المرور على مربع مرتين. 10 ألغاز تزداد صعوبة، وقارن وقتك مع العائلة.',
-  t2a:'ألغاز منطقية',t2b:'10 ألغاز',g3:'امتحان المسائل الحسابية',g3d:'10 مسائل كلامية عن المال في كل امتحان، 3 مستويات حسب العمر، النتيجة والوقت في النهاية مع شرح خطوة بخطوة للأخطاء.',
+  t1a:'فروقات',t1b:'عربي / English',g2d:'وصّل الأرقام بالترتيب واملأ كل المربعات بدون المرور على مربع مرتين. 40 لغزًا في أربع مجموعات مع بوابات وأسهم، نجوم، ولغز يومي جديد للعائلة.',
+  t2a:'ألغاز منطقية',t2b:'40 لغزًا + لغز يومي',g3:'امتحان المسائل الحسابية',g3d:'10 مسائل كلامية عن المال في كل امتحان، 3 مستويات حسب العمر، النتيجة والوقت في النهاية مع شرح خطوة بخطوة للأخطاء.',
   t3a:'رياضيات',t3b:'6 – 20 سنة',play:'العب الآن',on:'متصل بالإنترنت',off:'بدون إنترنت — الألعاب تعمل من النسخة المحفوظة',
   iosT:'التثبيت على iPhone / iPad',ios1:'افتح الصفحة في متصفح Safari.',ios2:'اضغط زر المشاركة ⬆️ في الأسفل.',ios3:'اختر «إضافة إلى الشاشة الرئيسية».',
   ok:'تم',upd:'يوجد إصدار جديد من الألعاب',reload:'تحديث',lang:'English'},
  en:{title:'Family Games',subtitle:'Play, learn and compete as a family',install:'Install app',heroT:'Pick a game 🎮',
   heroP:'Three games in one app — works on phone, tablet and computer, and offline after the first visit.',
   g1:'Spot the Five',g1d:'Find the 5 differences between two pictures as fast as you can. 4 levels, mystery gift boxes and a Top 10 per level.',
-  t1a:'Spot the difference',t1b:'Arabic / English',g2d:'Connect the numbers in order and fill every square without crossing one twice. 10 puzzles that get harder — compare times with the family.',
-  t2a:'Logic puzzles',t2b:'10 puzzles',g3:'Math Word-Problem Exam',g3d:'10 money word problems per exam, 3 age levels, score and time at the end, with a step-by-step review of wrong answers.',
+  t1a:'Spot the difference',t1b:'Arabic / English',g2d:'Connect the numbers in order and fill every square without crossing one twice. 40 puzzles in four packs with portals and arrows, stars to earn, and a new daily puzzle for the family.',
+  t2a:'Logic puzzles',t2b:'40 puzzles + daily',g3:'Math Word-Problem Exam',g3d:'10 money word problems per exam, 3 age levels, score and time at the end, with a step-by-step review of wrong answers.',
   t3a:'Math',t3b:'Ages 6 – 20',play:'Play now',on:'Online',off:'Offline — games run from the saved copy',
   iosT:'Install on iPhone / iPad',ios1:'Open this page in Safari.',ios2:'Tap the Share button ⬆️.',ios3:'Choose "Add to Home Screen".',
   ok:'OK',upd:'A new version of the games is available',reload:'Update',lang:'العربية'}
