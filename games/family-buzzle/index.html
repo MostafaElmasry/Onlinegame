@@ -115,8 +115,14 @@
   .today li.me b{font-weight:800;color:var(--primary-dark)}
   .today .tm{direction:ltr;font-weight:800;font-variant-numeric:tabular-nums}
   .tabs{display:flex;gap:8px;margin:18px 0 12px}
-  .tab{flex:1;font:inherit;font-weight:700;font-size:15px;padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.35;font:inherit;font-weight:700;font-size:15px;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
   .tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .tab small{font-weight:600;font-size:12.5px;opacity:.8;direction:ltr}
+  .hud-end{display:flex;align-items:center;gap:8px}
+  .btn.ghost.icon{padding:4px 10px;font-size:18px;line-height:1.5}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147482000}
+  .confetti i{position:absolute;top:-20px;border-radius:2px;opacity:.95;animation:fall linear forwards}
+  @keyframes fall{to{top:105%;transform:rotate(720deg) translateX(40px);opacity:.9}}
   .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
   .cell{font:inherit;aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
@@ -195,7 +201,7 @@
         <div class="lvl" id="lvlLabel"></div>
         <div class="player" id="playerLabel"></div>
       </div>
-      <div class="clock" id="clock">0:00</div>
+      <div class="hud-end"><button class="btn ghost icon" id="sfxBtn" type="button">🔊</button><div class="clock" id="clock">0:00</div></div>
     </div>
     <div class="dots" id="dots"></div>
 
@@ -265,10 +271,29 @@ function genPath(n,rng,holeCount){
   return {sol:p,holes};
 }
 
-/* cfg: {n: grid size, k: how many numbers, walls, holes: blocked squares, seed} */
+/* Portals: cut the path in two and flip the second half. The two cells that now follow each
+ * other are (usually) far apart, so they become a portal pair that the solution jumps through. */
+function addPortals(p,n,rng,count){
+  const portal={},N=p.length;
+  for(let made=0,tries=0;made<count&&tries<200;tries++){
+    const i=2+Math.floor(rng()*(N-5)),a=p[i],b=p[N-1];
+    if(portal[a]!=null||portal[b]!=null||portal[p[i+1]]!=null)continue;
+    const dr=Math.abs(Math.floor(a/n)-Math.floor(b/n)),dc=Math.abs(a%n-b%n);
+    if(dr+dc<3)continue;                                   // a jump should look like a jump
+    const tail=p.splice(i+1).reverse();
+    if(portal[tail[tail.length-1]]!=null){p.push(...tail.reverse());continue;}   // keep the last cell plain
+    p.push(...tail);portal[a]=b;portal[b]=a;made++;
+  }
+  return portal;
+}
+const DIRS=n=>({U:-n,D:n,L:-1,R:1});
+
+/* cfg: {n: grid size, k: how many numbers, walls, holes: blocked squares, portals: pairs, arrows, seed} */
 function makePuzzle(cfg){
   const rng=mulberry32(cfg.seed),n=cfg.n,k=cfg.k;
-  const {sol,holes}=genPath(n,rng,cfg.holes||0),N=sol.length,pos=[];sol.forEach((c,i)=>pos[c]=i);
+  const {sol,holes}=genPath(n,rng,cfg.holes||0),N=sol.length,pos=[];
+  const portal=cfg.portals?addPortals(sol,n,rng,cfg.portals):{};
+  sol.forEach((c,i)=>pos[c]=i);
   // Number positions along the solution: first cell, last cell, and spread-out checkpoints
   const idx=[0],gap=(N-1)/(k-1),jit=Math.floor(gap/3);
   for(let j=1;j<k-1;j++){
@@ -277,6 +302,12 @@ function makePuzzle(cfg){
     idx.push(v);
   }
   idx.push(N-1);
+  // keep numbers off portal squares (nudge to a free neighbour position on the path)
+  for(let j=1;j<k-1;j++){
+    if(portal[sol[idx[j]]]==null)continue;
+    for(const d of [1,-1,2,-2,3,-3]){const v=idx[j]+d;
+      if(v>idx[j-1]&&v<idx[j+1]&&portal[sol[v]]==null){idx[j]=v;break;}}
+  }
   const numAt={};idx.forEach((i,j)=>numAt[sol[i]]=j+1);
   // Walls only between neighbours that are NOT consecutive on the solution path
   const cand=[];
@@ -284,7 +315,22 @@ function makePuzzle(cfg){
   cand.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   for(let i=cand.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
   const walls=new Set(cand.slice(0,cfg.walls).map(([a,b])=>wallKey(a,b)));
-  return {n,N,numAt,maxNum:k,walls,holes,sol};
+  // One-way arrows: a square you must leave in the arrow's direction (taken from the solution)
+  const arrow={};
+  if(cfg.arrows){
+    const D=DIRS(n),spots=[];
+    for(let i=1;i<N-1;i++){const c=sol[i];if(numAt[c]||portal[c]!=null)continue;
+      const step=sol[i+1]-c,dir=Object.keys(D).find(x=>D[x]===step);
+      if(dir&&nbrs(c,n,holes).includes(sol[i+1]))spots.push([c,dir]);}
+    for(let i=spots.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]]}
+    spots.slice(0,cfg.arrows).forEach(([c,d])=>arrow[c]=d);
+  }
+  return {n,N,numAt,maxNum:k,walls,holes,portal,arrow,sol};
+}
+/* Is b one legal step after a? (grid neighbour without a wall, or a portal jump) */
+function linked(p,a,b){
+  if(p.portal[a]===b)return true;
+  return nbrs(a,p.n,p.holes).includes(b)&&!p.walls.has(wallKey(a,b));
 }
 
 /* Full rule check of a finished path */
@@ -294,8 +340,12 @@ function validate(p,path){
   let expect=1;
   for(let i=0;i<path.length;i++){
     if(p.holes.has(path[i]))return false;
-    if(i>0){if(!nbrs(path[i-1],p.n,p.holes).includes(path[i]))return false;
-            if(p.walls.has(wallKey(path[i-1],path[i])))return false;}
+    if(i>0&&!linked(p,path[i-1],path[i]))return false;
+    // a portal square must be followed or preceded by its twin; an arrow square must be left along the arrow
+    const tw=p.portal[path[i]];
+    if(tw!=null&&path[i-1]!==tw&&path[i+1]!==tw)return false;
+    const ar=p.arrow[path[i]];
+    if(ar&&path[i+1]!==path[i]+DIRS(p.n)[ar])return false;
     const num=p.numAt[path[i]];
     if(num){if(num!==expect)return false;expect++;}
   }
@@ -315,7 +365,12 @@ const PACKS=[
  {key:'hard',levels:[
   {n:8,k:11,walls:3,holes:0},{n:8,k:10,walls:4,holes:2},{n:8,k:10,walls:6,holes:3},{n:8,k:9,walls:6,holes:4},
   {n:8,k:8,walls:8,holes:5},{n:9,k:13,walls:4,holes:0},{n:9,k:12,walls:6,holes:3},{n:9,k:11,walls:8,holes:4},
-  {n:9,k:10,walls:9,holes:5},{n:9,k:9,walls:10,holes:6}]}
+  {n:9,k:10,walls:9,holes:5},{n:9,k:9,walls:10,holes:6}]},
+ {key:'twist',levels:[
+  {n:5,k:5,walls:0,holes:0,arrows:2},{n:5,k:5,walls:1,holes:1,arrows:3},{n:5,k:5,walls:0,holes:0,portals:1},
+  {n:6,k:6,walls:1,holes:0,portals:1},{n:6,k:6,walls:2,holes:1,portals:1,arrows:2},{n:6,k:6,walls:2,holes:2,portals:2},
+  {n:7,k:7,walls:3,holes:1,portals:2,arrows:2},{n:7,k:7,walls:4,holes:2,portals:2,arrows:3},
+  {n:8,k:8,walls:4,holes:2,portals:3,arrows:3},{n:8,k:8,walls:6,holes:4,portals:3,arrows:4}]}
 ];
 PACKS.forEach((P,pi)=>P.levels.forEach((L,li)=>{L.seed=(pi+1)*100000+(li+1)*1117;L.id=P.key+'-'+(li+1);}));
 
@@ -323,15 +378,17 @@ PACKS.forEach((P,pi)=>P.levels.forEach((L,li)=>{L.seed=(pi+1)*100000+(li+1)*1117
 function dailyCfg(dateKey){
   const seed=Number(dateKey.replace(/-/g,'')),rng=mulberry32(seed*7+13);
   const n=6+Math.floor(rng()*2),k=n+Math.floor(rng()*3),walls=2+Math.floor(rng()*4),holes=Math.floor(rng()*4);
-  return {n,k,walls,holes,seed,id:'daily-'+dateKey};
+  const portals=rng()<0.5?1:0,arrows=Math.floor(rng()*3);
+  return {n,k,walls,holes,portals,arrows,seed,id:'daily-'+dateKey};
 }
 
 /* Star thresholds in ms: bigger boards and more obstacles get more time */
-function starTimes(p){const base=p.N*1000+p.walls.size*1500+p.holes.size*1000;return [base*1.3,base*2.6];}
+function starTimes(p){const base=p.N*1000+p.walls.size*1500+p.holes.size*1000+Object.keys(p.portal).length*2500;return [base*1.3,base*2.6];}
 function starsFor(p,ms){const [a,b]=starTimes(p);return ms<=a?3:ms<=b?2:1;}
 //CORE-END
 
-const COLORS={path:'#F97316',ok:'#16A34A',tint:'#FFE4CC',okTint:'#DCFCE7',frame:'#EADFCF',num:'#1E293B',wall:'#111827',hole:'#D9CBB4',hint:'#0F766E'};
+const COLORS={path:'#F97316',ok:'#16A34A',tint:'#FFE4CC',okTint:'#DCFCE7',frame:'#EADFCF',num:'#1E293B',wall:'#111827',hole:'#D9CBB4',hint:'#0F766E',arrow:'#94A3B8',
+  portals:['#7C3AED','#2563EB','#DB2777']};
 
 /* ---------- Drawing ---------- */
 function renderBoard(svg,puz,path,solved,hintFrom){
@@ -345,10 +402,30 @@ function renderBoard(svg,puz,path,solved,hintFrom){
          `<path d="M${x+0.3} ${y+0.3}l0.4 0.4M${x+0.7} ${y+0.3}l-0.4 0.4" stroke="#B9A88C" stroke-width="0.07" stroke-linecap="round"/>`;
     }else s+=`<rect x="${x+0.045}" y="${y+0.045}" width="0.91" height="0.91" rx="0.13" fill="${inPath.has(c)?tint:'#fff'}"/>`;
   }
+  // one-way arrows (under the line)
+  for(const c in puz.arrow){
+    const rot={R:0,D:90,L:180,U:270}[puz.arrow[c]];
+    s+=`<g transform="translate(${cx(+c)} ${cy(+c)}) rotate(${rot})"><path d="M-0.26 0H0.2M0.04 -0.17L0.22 0L0.04 0.17" fill="none" stroke="${COLORS.arrow}" stroke-width="0.09" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+  // portals: twin squares share a colour
+  const seen={};let pc=0;
+  for(const c in puz.portal){
+    const tw=puz.portal[c];let color=seen[tw];
+    if(!color){color=COLORS.portals[pc++%COLORS.portals.length];seen[c]=color;}
+    s+=`<circle cx="${cx(+c)}" cy="${cy(+c)}" r="0.33" fill="#fff" stroke="${color}" stroke-width="0.09"/>`+
+       `<circle cx="${cx(+c)}" cy="${cy(+c)}" r="0.19" fill="none" stroke="${color}" stroke-width="0.07" stroke-dasharray="0.12 0.09"/>`;
+  }
+  // the line is drawn in pieces so a portal jump is not a streak across the board
+  const pieces=(cells,color)=>{let out='',run=[cells[0]];
+    for(let i=1;i<=cells.length;i++){
+      if(i<cells.length&&puz.portal[cells[i-1]]!==cells[i]){run.push(cells[i]);continue;}
+      if(run.length>1)out+=`<polyline points="${run.map(c=>cx(c)+','+cy(c)).join(' ')}" fill="none" stroke="${color}" stroke-width="0.36" stroke-linecap="round" stroke-linejoin="round"/>`;
+      else out+=`<circle cx="${cx(run[0])}" cy="${cy(run[0])}" r="0.18" fill="${color}"/>`;
+      run=[cells[i]];}
+    return out;};
   if(path.length>=2){
-    s+=`<polyline points="${path.map(c=>cx(c)+','+cy(c)).join(' ')}" fill="none" stroke="${col}" stroke-width="0.36" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if(hintFrom!=null&&hintFrom<path.length-1)
-      s+=`<polyline points="${path.slice(hintFrom).map(c=>cx(c)+','+cy(c)).join(' ')}" fill="none" stroke="${COLORS.hint}" stroke-width="0.36" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=pieces(path,col);
+    if(hintFrom!=null&&hintFrom<path.length-1)s+=pieces(path.slice(hintFrom),COLORS.hint);
   }
   if(path.length>=1){const h=path[path.length-1];s+=`<circle cx="${cx(h)}" cy="${cy(h)}" r="0.2" fill="${hintFrom!=null?COLORS.hint:col}"/>`;}
   puz.walls.forEach(k=>{
@@ -366,7 +443,7 @@ function renderBoard(svg,puz,path,solved,hintFrom){
 }
 
 /* ---------- Intro demo animation ---------- */
-const demoPuz={n:3,N:8,numAt:{0:1,5:2,7:3},maxNum:3,walls:new Set(['1-4']),holes:new Set([8])};
+const demoPuz={n:3,N:8,numAt:{0:1,5:2,7:3},maxNum:3,walls:new Set(['1-4']),holes:new Set([8]),portal:{},arrow:{}};
 const demoPath=[0,1,2,5,4,3,6,7];
 let demoStep=0,demoTimer=null;
 function demoTick(){
@@ -382,11 +459,13 @@ const T={
  ar:{lang:'English',tagline:'لعبة توصيل الأرقام للعائلة',askName:'ما اسمك؟',namePh:'اكتب اسمك هنا',howTitle:'طريقة اللعب',
   rules:['ابدأ من <b>الرقم 1</b> واسحب بإصبعك (أو بالفأرة) إلى المربع المجاور.','مُرّ على الأرقام <b>بالترتيب</b>: 1 ثم 2 ثم 3 … حتى آخر رقم.',
    'يجب أن <b>تملأ كل المربعات</b>، ولا تمر على أي مربع مرتين.','تتحرك <b>يمينًا أو يسارًا أو أعلى أو أسفل</b> فقط، بدون حركة قطرية.',
-   'الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره، والمربع الذي عليه ✕ <b>مغلق</b> لا تدخله.','إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>. وإذا احترت اضغط <b>تلميح</b>.'],
-  note:'أمامك <b>30 لغزًا</b> في ثلاث مجموعات، و<b>لغز يومي</b> جديد كل يوم. كلما كنت أسرع حصلت على نجوم أكثر ⭐. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!',
+   'الخط الأسود السميك <b>جدار</b> لا يمكنك عبوره، والمربع الذي عليه ✕ <b>مغلق</b> لا تدخله.',
+   'في مجموعة «مفاجآت»: <b>البوابة</b> (دائرة ملوّنة) تنقلك فورًا إلى توأمها بنفس اللون، و<b>السهم</b> يجبرك على الخروج من المربع في اتجاهه.','إذا أخطأت، اسحب للخلف على خطك أو اضغط <b>تراجع</b>. وإذا احترت اضغط <b>تلميح</b>.'],
+  note:'أمامك <b>40 لغزًا</b> في أربع مجموعات، و<b>لغز يومي</b> جديد كل يوم. كلما كنت أسرع حصلت على نجوم أكثر ⭐. كل أفراد العائلة يلعبون نفس الألغاز، فقارن وقتك معهم!',
   start:'ابدأ اللعب',undo:'تراجع',reset:'من جديد',hint:'💡 تلميح',levels:'الألغاز',retry:'أعد المحاولة',change:'تغيير اللاعب',
   demoAria:'مثال على الحل',boardAria:'لوحة اللغز',hello:n=>'أهلاً '+n+'!',starTotal:(a,b)=>'⭐ '+a+' من '+b,
-  packs:{easy:'سهل',medium:'متوسط',hard:'صعب'},dailyTitle:'لغز اليوم',dailyNew:'لغز جديد لكل العائلة — من الأسرع؟',dailyDone:ms=>'وقتك اليوم: '+ms,
+  packs:{easy:'سهل',medium:'متوسط',hard:'صعب',twist:'مفاجآت'},
+  arrowMsg:'هذا السهم يسمح بالخروج في اتجاهه فقط',portalMsg:'مخرج هذه البوابة مستخدم من قبل',jumped:'انتقلت عبر البوابة — أكمل من هنا',soundOn:'الصوت يعمل',soundOff:'الصوت مغلق',dailyTitle:'لغز اليوم',dailyNew:'لغز جديد لكل العائلة — من الأسرع؟',dailyDone:ms=>'وقتك اليوم: '+ms,
   play:'العب',again:'مرة أخرى',todayTitle:'ترتيب اليوم على هذا الجهاز',starHelp:'أنهِ اللغز لتفتح اللغز التالي. الأسرع يحصل على 3 نجوم.',
   lvl:(p,i)=>p+' · اللغز '+i+' من 10',dailyLvl:'لغز اليوم',player:n=>'اللاعب: '+n,locked:'أنهِ اللغز السابق أولاً',
   wall:'لا يمكنك عبور الجدار',order:n=>'يجب أن تمر على الرقم '+n+' أولاً',end:'وصلت إلى آخر رقم وبقيت مربعات فارغة، ارجع للخلف',
@@ -397,11 +476,13 @@ const T={
  en:{lang:'العربية',tagline:'A connect-the-numbers game for the family',askName:'What is your name?',namePh:'Type your name here',howTitle:'How to play',
   rules:['Start at <b>number 1</b> and drag with your finger (or mouse) to the next square.','Pass through the numbers <b>in order</b>: 1, then 2, then 3 … up to the last number.',
    'You must <b>fill every square</b>, and never cross a square twice.','Move <b>right, left, up or down</b> only — no diagonal moves.',
-   'A thick black line is a <b>wall</b> you cannot cross, and a square marked ✕ is <b>blocked</b>.','If you make a mistake, drag back along your line or press <b>Undo</b>. If you are stuck, press <b>Hint</b>.'],
-  note:'There are <b>30 puzzles</b> in three packs, plus a new <b>daily puzzle</b> every day. The faster you are, the more stars you earn ⭐. Everyone in the family plays the same puzzles, so compare your times!',
+   'A thick black line is a <b>wall</b> you cannot cross, and a square marked ✕ is <b>blocked</b>.',
+   'In the <b>Twists</b> pack: a <b>portal</b> (coloured ring) jumps you straight to its twin of the same colour, and an <b>arrow</b> square must be left in the arrow\'s direction.','If you make a mistake, drag back along your line or press <b>Undo</b>. If you are stuck, press <b>Hint</b>.'],
+  note:'There are <b>40 puzzles</b> in four packs, plus a new <b>daily puzzle</b> every day. The faster you are, the more stars you earn ⭐. Everyone in the family plays the same puzzles, so compare your times!',
   start:'Start playing',undo:'Undo',reset:'Restart',hint:'💡 Hint',levels:'Puzzles',retry:'Try again',change:'Change player',
   demoAria:'Example solution',boardAria:'Puzzle board',hello:n=>'Hi '+n+'!',starTotal:(a,b)=>'⭐ '+a+' of '+b,
-  packs:{easy:'Easy',medium:'Medium',hard:'Hard'},dailyTitle:'Daily puzzle',dailyNew:'A new puzzle for the whole family — who is fastest?',dailyDone:ms=>'Your time today: '+ms,
+  packs:{easy:'Easy',medium:'Medium',hard:'Hard',twist:'Twists'},
+  arrowMsg:'This arrow only lets you leave in its direction',portalMsg:'The other end of this portal is already used',jumped:'You jumped through the portal — carry on from here',soundOn:'Sound on',soundOff:'Sound off',dailyTitle:'Daily puzzle',dailyNew:'A new puzzle for the whole family — who is fastest?',dailyDone:ms=>'Your time today: '+ms,
   play:'Play',again:'Again',todayTitle:"Today's ranking on this device",starHelp:'Finish a puzzle to unlock the next one. The fastest times earn 3 stars.',
   lvl:(p,i)=>p+' · Puzzle '+i+' of 10',dailyLvl:'Daily puzzle',player:n=>'Player: '+n,locked:'Finish the previous puzzle first',
   wall:'You cannot cross the wall',order:n=>'You must pass through number '+n+' first',end:'You reached the last number with empty squares left — go back',
@@ -422,6 +503,7 @@ function applyLang(){
   $('demoSvg').setAttribute('aria-label',t('demoAria'));
   $('board').setAttribute('aria-label',t('boardAria'));
   $('langBtn').textContent=t('lang');
+  if(typeof syncSfxBtn==='function'&&$('sfxBtn'))try{syncSfxBtn()}catch(e){}
 }
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('fg-lang',lang)}catch(e){}applyLang();};
 applyLang();
@@ -464,6 +546,10 @@ function canStep(from,to){
   if(to<0||to>=p.n*p.n||!nbrs(from,p.n,p.holes).includes(to)||game.path.includes(to))return 'x';
   if(p.walls.has(wallKey(from,to)))return 'wall';
   if(p.numAt[from]===p.maxNum)return 'end';
+  const D=DIRS(p.n);
+  if(p.arrow[from]&&to!==from+D[p.arrow[from]])return 'arrow';
+  if(p.arrow[to]&&from===to+D[p.arrow[to]])return 'arrow';          // entering against the arrow is a dead end
+  if(p.portal[to]!=null&&game.path.includes(p.portal[to]))return 'portal';
   const num=p.numAt[to];
   if(num&&num!==nextExpected())return 'order';
   return 'ok';
@@ -472,6 +558,15 @@ function explain(r){
   if(r==='wall')say(t('wall'),true);
   else if(r==='order')say(t('order',nextExpected()),true);
   else if(r==='end')say(t('end'),true);
+  else if(r==='arrow')say(t('arrowMsg'),true);
+  else if(r==='portal')say(t('portalMsg'),true);
+  if(r&&r!=='x')sfx('bad');
+}
+/* A portal square at the head of the line whose twin is not next to it in the line is half a jump: remove it */
+function tidy(){
+  const p=game.puz,L=game.path.length;if(!L)return;
+  const h=game.path[L-1],tw=p.portal[h];
+  if(tw!=null&&game.path[L-2]!==tw)game.path.pop();
 }
 
 /* Walk the path one cell at a time toward the cell under the finger */
@@ -481,7 +576,7 @@ function moveToward(target){
     const last=game.path[game.path.length-1];
     if(target===last)return;
     const idx=game.path.indexOf(target);
-    if(idx>=0){game.path.length=idx+1;say('');return;}
+    if(idx>=0){game.path.length=idx+1;tidy();say('');return;}
     const dr=Math.floor(target/n)-Math.floor(last/n),dc=(target%n)-(last%n),opts=[];
     const vert=dr?last+Math.sign(dr)*n:null,hor=dc?last+Math.sign(dc):null;
     if(Math.abs(dr)>=Math.abs(dc)){if(vert!==null)opts.push(vert);if(hor!==null)opts.push(hor);}
@@ -490,6 +585,10 @@ function moveToward(target){
     for(const o of opts){const r=canStep(last,o);if(r==='ok'){game.path.push(o);moved=true;break;}if(!reason)reason=r;}
     if(!moved){explain(reason);return;}
     say('');
+    // stepping on a portal jumps straight to its twin; the drag ends so you continue from there
+    const tw=game.puz.portal[game.path[game.path.length-1]];
+    if(tw!=null){game.path.push(tw);game.dragging=false;sfx('portal');say(t('jumped'));return;}
+    sfx('step');
   }
 }
 
@@ -508,11 +607,11 @@ board.addEventListener('pointerdown',e=>{
   try{board.setPointerCapture(e.pointerId);}catch(_){}
   const p=game.puz;
   if(game.path.length===0){
-    if(p.numAt[c]===1){game.path=[c];game.dragging=true;say('');}
-    else{say(t('from1'),true);return;}
+    if(p.numAt[c]===1){game.path=[c];game.dragging=true;say('');sfx('step');}
+    else{say(t('from1'),true);sfx('bad');return;}
   }else{
     const idx=game.path.indexOf(c);
-    if(idx>=0){game.path.length=idx+1;game.dragging=true;say('');}
+    if(idx>=0){game.path.length=idx+1;tidy();game.dragging=true;say('');}
     else if(nbrs(game.path[game.path.length-1],p.n,p.holes).includes(c)){game.dragging=true;moveToward(c);}
     else return;
   }
@@ -527,7 +626,7 @@ board.addEventListener('pointermove',e=>{
 });
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>board.addEventListener(ev,()=>game.dragging=false));
 
-$('undoBtn').onclick=()=>{if(game.solved)return;game.path.pop();say('');update();};
+$('undoBtn').onclick=()=>{if(game.solved)return;game.path.pop();tidy();say('');update();};
 $('resetBtn').onclick=()=>{if(game.solved)return;game.path=[];say(t('from1drag'));update();};
 $('backBtn').onclick=()=>{clearInterval(game.tick);openLevels();};
 
@@ -537,12 +636,13 @@ $('hintBtn').onclick=()=>{
   const sol=game.puz.sol;let m=0;
   while(m<game.path.length&&game.path[m]===sol[m])m++;
   const wentBack=m<game.path.length;
-  const upto=Math.min(sol.length-1,m+3);          // never auto-finish the puzzle
+  let upto=Math.min(sol.length-1,m+3);            // never auto-finish the puzzle
   if(upto<=m&&!wentBack)return;
+  if(upto<sol.length-1&&game.puz.portal[sol[upto-1]]===sol[upto])upto++;   // do not stop halfway through a portal
   game.path=sol.slice(0,Math.max(upto,1));
   game.hintFrom=Math.max(0,m-1);
   game.penalty+=10000;
-  say(t(wentBack?'hintBack':'hintMsg'));
+  say(t(wentBack?'hintBack':'hintMsg'));sfx('hint');
   renderBoard(board,game.puz,game.path,false,game.hintFrom);
 };
 
@@ -552,13 +652,48 @@ function update(){
   if(validate(game.puz,game.path))win();
 }
 
+/* ---------- Sound (Web Audio, no files) and celebration ---------- */
+let sfxOn=true;try{sfxOn=localStorage.getItem('familyBuzzle-sfx')!=='0'}catch(e){}
+let actx=null;
+function tone(freq,dur,type,vol,delay){
+  const t0=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||0.12,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+dur+0.02);return o;
+}
+function sfx(kind){
+  if(!sfxOn)return;
+  try{
+    if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();}
+    if(actx.state==='suspended')actx.resume();
+    if(kind==='step'){const k=Math.min(game.path.length,40);tone(330*Math.pow(2,k/24),0.07,'triangle',0.07);}
+    else if(kind==='bad'){tone(150,0.16,'square',0.05);}
+    else if(kind==='portal'){const o=tone(300,0.28,'sine',0.11);o.frequency.exponentialRampToValueAtTime(1200,actx.currentTime+0.25);}
+    else if(kind==='hint'){tone(880,0.12,'sine',0.09);tone(1175,0.18,'sine',0.09,0.1);}
+    else if(kind==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,0.22,'triangle',0.12,i*0.11));}
+  }catch(e){}
+}
+function syncSfxBtn(){$('sfxBtn').textContent=sfxOn?'🔊':'🔇';$('sfxBtn').setAttribute('aria-label',t(sfxOn?'soundOn':'soundOff'));$('sfxBtn').setAttribute('aria-pressed',String(sfxOn));}
+$('sfxBtn').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('familyBuzzle-sfx',sfxOn?'1':'0')}catch(e){}syncSfxBtn();if(sfxOn)sfx('hint');};
+syncSfxBtn();
+
+function confetti(count){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const box=document.createElement('div');box.className='confetti';box.setAttribute('aria-hidden','true');
+  const cols=['#F97316','#0F766E','#F59E0B','#7C3AED','#DB2777','#2563EB'];
+  for(let i=0;i<count;i++){const b=document.createElement('i');
+    b.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-delay:${Math.random()*0.35}s;animation-duration:${1.4+Math.random()*1.2}s;transform:rotate(${Math.random()*360}deg);width:${6+Math.random()*6}px;height:${8+Math.random()*8}px`;
+    box.appendChild(b);}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3200);
+}
+
 /* ---------- Level select ---------- */
 function isOpen(pi,li){return li===0||!!playerData()[PACKS[pi].levels[li-1].id];}
 function openLevels(){
   const pd=playerData();let got=0;
   PACKS.forEach(P=>P.levels.forEach(L=>{if(pd[L.id])got+=pd[L.id].stars;}));
   $('helloLabel').textContent=t('hello',game.name);
-  $('starTotal').textContent=t('starTotal',got,90);
+  $('starTotal').textContent=t('starTotal',got,PACKS.length*30);
   // daily card
   const d=dailyTimes(),mine=d[game.name];
   $('dailySub').textContent=mine!=null?t('dailyDone',fmt(mine)):t('dailyNew');
@@ -574,7 +709,8 @@ function openLevels(){
   $('tabs').textContent='';
   PACKS.forEach((P,pi)=>{const b=document.createElement('button');b.type='button';b.className='tab'+(pi===game.pack?' on':'');
     const done=P.levels.filter(L=>pd[L.id]).length;
-    b.textContent=t('packs')[P.key]+' '+done+'/10';b.onclick=()=>{game.pack=pi;openLevels();};$('tabs').appendChild(b);});
+    const nm=document.createElement('b');nm.textContent=t('packs')[P.key];const ct=document.createElement('small');ct.textContent=done+'/10';
+    b.append(nm,ct);b.onclick=()=>{game.pack=pi;openLevels();};$('tabs').appendChild(b);});
   // grid
   $('grid').textContent='';
   PACKS[game.pack].levels.forEach((L,li)=>{
@@ -623,6 +759,7 @@ function win(){
   $('clock').textContent=fmt(ms);
   const res=saveResult(game.cfg,game.puz,ms);
   renderBoard(board,game.puz,game.path,true);
+  sfx('win');confetti(res.stars===3?70:res.stars===2?40:20);
   board.classList.remove('solved-pulse');void board.offsetWidth;board.classList.add('solved-pulse');
   say('');
   const praise=t('praise');
@@ -636,7 +773,8 @@ function win(){
   $('nextBtn').textContent=t('next');
   $('controls').style.display='none';
   renderDots();
-  setTimeout(()=>{$('winBox').classList.add('show');$('winBox').scrollIntoView({block:'nearest',behavior:'smooth'});},350);
+  const won=game.cfg;
+  setTimeout(()=>{if(!game.solved||game.cfg!==won)return;$('winBox').classList.add('show');$('winBox').scrollIntoView({block:'nearest',behavior:'smooth'});},350);
 }
 $('nextBtn').onclick=()=>startLevel(game.pack,game.level+1);
 $('retryBtn').onclick=()=>{game.daily?startDaily():startLevel(game.pack,game.level);};

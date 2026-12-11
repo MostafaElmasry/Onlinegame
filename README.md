@@ -5,7 +5,7 @@ Three family games in one installable, responsive Progressive Web App:
 | Game | Path | Description |
 |---|---|---|
 | 🔍 اكتشف الخمسة / Spot the Five | `games/spot-the-five/` | Spot-the-difference race, 4 levels, mystery gift boxes, Top 10 per level (AR/EN) |
-| 🧩 Family Buzzle | `games/family-buzzle/` | Connect-the-numbers path puzzle: 30 puzzles in 3 packs (Easy/Medium/Hard), stars, daily puzzle, hints, blocked squares |
+| 🧩 Family Buzzle | `games/family-buzzle/` | Connect-the-numbers path puzzle: 40 puzzles in 4 packs (Easy/Medium/Hard/Twists), stars, daily puzzle, hints, blocked squares, portals, one-way arrows, sounds |
 | 🧮 امتحان المسائل الحسابية | `games/math-exam/` | Money word-problem exam, 3 age levels, step-by-step review |
 
 ## Features
